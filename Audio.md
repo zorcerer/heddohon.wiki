@@ -78,6 +78,8 @@ Equaliser, routes both audio elements through a Web Audio graph:
   crossfade;
 - a preamp, lowered by the largest boost so a boosted band cannot push a
   full-scale track past full scale;
+- a headphone correction, where one is chosen: one filter per line of its
+  ParametricEQ.txt (see below);
 - ten peaking bands at 31, 62, 125, 250, 500 Hz and 1, 2, 4, 8 and 16 kHz,
   one octave wide, each set within 12 dB either way, with the presets Flat,
   Bass, Treble, Vocal and Loudness;
@@ -111,6 +113,39 @@ What changes with it on:
 - **Casting** sends the receiver the stream itself, so a speaker or TV plays
   it without the equaliser. Casting with the graph on has not been tested on
   a Chromecast or an AirPlay speaker yet.
+
+### Headphone correction
+
+A correction is a preamp and up to 20 parametric filters that bring one
+headphone's measured response to a target curve. The AutoEq project publishes
+one for each of about 8,850 measurements, as a ParametricEQ.txt:
+
+```
+Preamp: -6.1 dB
+Filter 1: ON LSC Fc 105 Hz Gain 6.4 dB Q 0.70
+Filter 2: ON PK Fc 8800 Hz Gain 5.1 dB Q 1.42
+```
+
+`PK` becomes a `peaking` biquad, `LSC` a `lowshelf` and `HSC` a `highshelf`,
+ahead of the ten bands, and the preamp is added to the graph's. A line marked
+`OFF` is left out. A shelf has the slope the Web Audio API gives every shelf,
+which is the Q of 0.71 AutoEq writes; a shelf written with another Q is built
+with that slope all the same.
+
+- **Import ParametricEQ.txt** reads a file in the browser. It contacts
+  nothing, and takes a file from AutoEq, from Squiglink or written by hand in
+  Equalizer APO's format.
+- **Search headphones** is shown where the operator has set
+  `HEDDOHON_AUTOEQ=true`. The server holds AutoEq's index and fetches it again
+  once a day, so a headphone measured after this version was built is found
+  without an update. One headphone is listed once per measurement, with who
+  measured it and on which rig.
+- A correction chosen from the database is asked for again once a day, so a
+  measurement revised upstream replaces the copy in the browser.
+
+The correction is kept in the browser beside the bands. The published
+profiles use one target per measurement; choosing another target is not
+offered.
 
 Switching it off takes effect when the page is next loaded. Chrome and Safari
 let an audio element join a graph only once (measured, issue #32), so until
