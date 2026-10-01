@@ -123,6 +123,7 @@ npm run build && npm start   # production
 | `HEDDOHON_AUTOEQ_URL` | no | `https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results` | The `results` directory of AutoEq to read, for a mirror. Only read when the above is `true`. The index is kept in `HEDDOHON_DATA_DIR/autoeq-index.json`. |
 | `HEDDOHON_RADIO` | no | `true` | The Radio page, for the internet radio stations Navidrome lists (Jellyfin has none). A station is played through this server, which fetches its stream when a listener plays it. `false` removes the page and the route. |
 | `HEDDOHON_RADIO_PRIVATE` | no | `false` | Allows a station on a private, loopback or link-local address, for a stream served on your own network. Off, such a station is refused. |
+| `HEDDOHON_ANDROID_FINGERPRINTS` | no | none | SHA-256 certificate fingerprints, comma-separated, of an Android app you built and signed yourself. The server already vouches for the released app (`/.well-known/assetlinks.json`), which is what lets it open without an address bar; this adds your own key beside it. |
 | `HEDDOHON_LOG_LEVEL` | no | `error` | `error`, `warn`, `info` or `debug`. |
 | `HEDDOHON_LOG_FORMAT` | no | `text` | `json` emits one object per line instead. |
 | `HEDDOHON_LOG_SLOW_MS` | no | `2000` | Requests at or above this are logged as `request-slow`. `0` disables that. |
