@@ -84,6 +84,13 @@ proxy_request_buffering off;
 proxy_read_timeout 3600s;
 ```
 
+A proxy that asks for a sign-in before it passes a request on (Authelia,
+Authentik, Pangolin, Cloudflare Access) works with the browser as it is. The
+desktop app and the Android app need a little more: see
+[Apps](Apps#a-sign-in-in-front-of-the-server). For the Android app to open
+without an address bar, the proxy has to let `/.well-known/assetlinks.json`
+through without a sign-in.
+
 ### From source
 
 ```bash

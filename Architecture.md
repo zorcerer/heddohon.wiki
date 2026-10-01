@@ -100,6 +100,9 @@ src/
       proxy.ts            range-aware media proxying
       covercache.ts       on-disk cover art, swept to a byte cap
       log.ts              levelled key=value logging, request ids
+      logfile.ts          the same lines in a file a day, kept for HEDDOHON_LOG_KEEP_DAYS
+      autoeq.ts           the AutoEq index: fetched once a day, searched by name
+      radio.ts            internet radio: the guarded fetch of a station's stream
       library.ts          uniform upstream error handling for page loaders
       paging.ts           the 100-per-page slice shared by artists and favourites
       memo.ts             the in-memory, per-account store the three caches below share
@@ -116,6 +119,8 @@ src/
         jellyfin.ts       Jellyfin adapter
     client/
       player.svelte.ts    the playback engine
+      audiochain.ts       the Web Audio graph: preamp, headphone correction, ten bands, level
+      install.svelte.ts   which app to offer on this device, and whether it is in use
       artwork.ts          cover-art colour extraction for the glass tint
       ambience.svelte.ts  which cover the room takes its colour from
       lyrics.svelte.ts    lyrics state, fetching and line syncing
@@ -137,9 +142,13 @@ src/
     styles/app.css        design tokens
   routes/
     api/                  stream, cover, lyrics, settings, playback, play-state,
-                          songs, star, tracks, playlists, shares
+                          songs, star, tracks, playlists, shares, radio, autoeq
     login/, albums/, artists/, playlists/, favourites/, search/, settings/
+    radio/                the stations Navidrome lists
+    .well-known/assetlinks.json  vouches for the Android app
     share/[token]/        a shared song, public; its own stream and cover routes
+electron/                 the desktop app for Linux and Windows: a window around a server
+android/                  the Android app: a Trusted Web Activity around a server
 templates/                the Unraid Community Applications template
 tests/
   e2e/                    HTTP suite; mock Subsonic and Jellyfin servers; app harness

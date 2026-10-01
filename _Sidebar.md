@@ -1,6 +1,7 @@
 **[Home](Home)**
 
 - [Configuration](Configuration)
+- [Apps](Apps)
 - [Audio](Audio)
 - [Architecture](Architecture)
 - [Design notes](Design-notes)

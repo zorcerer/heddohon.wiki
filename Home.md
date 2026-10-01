@@ -3,6 +3,7 @@ The guides for [Heddohon](https://github.com/zorcerer/heddohon), a self-hosted m
 | | |
 | --- | --- |
 | [Configuration](Configuration) | Environment variables, reverse proxies, PostgreSQL, Unraid |
+| [Apps](Apps) | The desktop app for Linux and Windows, the Android app, and running them behind a sign-in |
 | [Audio](Audio) | Formats, transcoding, and what high resolution means in a browser |
 | [Architecture](Architecture) | How the server, the client and the music server fit together |
 | [Design notes](Design-notes) | Why the interface looks and behaves as it does |
