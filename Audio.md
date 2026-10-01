@@ -143,6 +143,12 @@ with that slope all the same.
 - A correction chosen from the database is asked for again once a day, so a
   measurement revised upstream replaces the copy in the browser.
 
+While a correction is in use the ten bands and the preset are greyed and held
+flat. A correction and its preamp are worked out for a flat signal ahead of
+them, so bands on top would move the result off its target and could take it
+past full scale. The bands keep their values and come back when the
+correction is removed.
+
 The correction is kept in the browser beside the bands. The published
 profiles use one target per measurement; choosing another target is not
 offered.
