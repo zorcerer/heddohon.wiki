@@ -124,6 +124,7 @@ npm run build && npm start   # production
 | `HEDDOHON_LOG_LEVEL` | no | `error` | `error`, `warn`, `info` or `debug`. |
 | `HEDDOHON_LOG_FORMAT` | no | `text` | `json` emits one object per line instead. |
 | `HEDDOHON_LOG_SLOW_MS` | no | `2000` | Requests at or above this are logged as `request-slow`. `0` disables that. |
+| `HEDDOHON_LOG_KEEP_DAYS` | no | `7` | How many days of log files are kept in `HEDDOHON_DATA_DIR/logs`. One file a day; older ones are deleted when the server starts and when the date changes. `0` writes no files. |
 | `HEDDOHON_APP_NAME` | no | `Heddohon` | Branding on the sign-in screen and sidebar. |
 | `HEDDOHON_LOGIN_HINT` | no | none | Optional line of text on the sign-in screen. |
 | `ORIGIN` | behind a proxy | none | Public URL, for CSRF origin checking. |
@@ -237,10 +238,18 @@ action whose whole cost is that some covers are fetched once more.
 
 ## Logging
 
-The process writes to stdout and stderr and nothing else: no files, no
-rotation. Whatever runs the container decides where that goes, which is what
-`docker logs`, journald and every process supervisor already expect. Warnings
-and errors go to stderr, the rest to stdout.
+The process writes to stdout and stderr. Whatever runs the container decides
+where that goes, which is what `docker logs`, journald and every process
+supervisor expect. Warnings and errors go to stderr, the rest to stdout.
+
+The same lines are kept in files as well, one a day:
+`HEDDOHON_DATA_DIR/logs/heddohon-YYYY-MM-DD.log`, by the UTC date the lines
+carry. `HEDDOHON_LOG_KEEP_DAYS` is how many days of them are kept, 7 unless
+set: files dated further back are deleted when the server starts and each time
+the date changes. `0` writes no files and deletes none. The files survive an
+update that replaces the container, which `docker logs` does not. A `logs`
+directory that cannot be written turns the files off until the next start and
+is reported once as `log-file-failed`; the server runs on.
 
 The default is the lightest setting there is: a server that is working writes
 nothing at all. Raise it for more.
@@ -255,7 +264,7 @@ nothing at all. Raise it for more.
 Each line is a timestamp, a level, an event name, then `key=value` pairs:
 
 ```
-2026-09-14T23:39:34.873Z info  started build=1789429163439 node=22.22.2 logLevel=info data=/data covers=512MB sessionHours=720 upstreams="subsonic=10.0.0.10:4533"
+2026-09-14T23:39:34.873Z info  started build=1789429163439 node=22.22.2 logLevel=info logFiles=7d data=/data covers=512MB sessionHours=720 upstreams="subsonic=10.0.0.10:4533"
 2026-09-14T23:39:35.277Z info  signed-in username=alice backend=subsonic address=10.0.0.5
 2026-09-14T23:41:02.113Z warn  sign-in-rejected username=bob backend=subsonic address=10.0.0.9 kind=auth
 ```
@@ -265,7 +274,7 @@ The events at each level, by name:
 | Level | Events |
 | --- | --- |
 | `error` | `request` at 5xx or thrown, `unhandled` with a stack, `config-invalid`, `sign-in-failed`, `quick-connect-failed` on a fault in this server |
-| `warn` | `request-slow`, `cross-origin-blocked`, `sign-in-rejected`, `sign-in-throttled`, `quick-connect-throttled`, `quick-connect-failed`, `sessions-destroyed`, `upstream-timeout` (with the `phase` when it was the body), `upstream-oversized`, `upstream-unreachable`, `database-connection-lost`, `section-failed`, `cover-write-failed`, `history-write-failed`, `history-import-failed`, `transcode-read-failed`, `autoeq-failed` (with `what`: the index or a profile), `autoeq-store-failed`, `scrobbler-failed` (with the `step`: status, a link, an unlink, or a refused Last.fm return) |
+| `warn` | `request-slow`, `log-file-failed`, `cross-origin-blocked`, `sign-in-rejected`, `sign-in-throttled`, `quick-connect-throttled`, `quick-connect-failed`, `sessions-destroyed`, `upstream-timeout` (with the `phase` when it was the body), `upstream-oversized`, `upstream-unreachable`, `database-connection-lost`, `section-failed`, `cover-write-failed`, `history-write-failed`, `history-import-failed`, `transcode-read-failed`, `autoeq-failed` (with `what`: the index or a profile), `autoeq-store-failed`, `scrobbler-failed` (with the `step`: status, a link, an unlink, or a refused Last.fm return) |
 | `info` | `started`, `autoeq-index` (the status, 304 for an unchanged index, and how many profiles it lists), `signed-in` (with `method=quick-connect` for a Quick Connect sign-in), `quick-connect-started`, `scrobbler-linked`, `scrobbler-unlinked`, `cover-cache-cleared`, `cover-cache-swept`, `history-imported` (with how many songs the music server had played and how many plays were added) |
 | `debug` | `request` (one per request, with its path, status and duration), `upstream` (one per music-server call, with its time), `cover-hit`, `cover-miss`, `cover-stored`, `unauthenticated` |
 
