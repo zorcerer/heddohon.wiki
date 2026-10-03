@@ -247,6 +247,21 @@ server that does may refuse it; gating on an answer that can be absent would
 lock an operator out of a button on their own instance, to protect against an
 action whose whole cost is that some covers are fetched once more.
 
+On the `dev` image, and in the next release: an account the music server
+lists as an administrator also has **Cache every cover** there. The server
+reads every album, artist and playlist and stores each cover at the sizes the
+pages draw: 96, 384, 512 and 1024 pixels for an album, 96 and 384 for an artist
+or a playlist, in that order of size across the whole library. It asks the
+music server for 4 covers at a time, carries on with the page closed, skips
+covers already held, and stops at `HEDDOHON_COVER_CACHE_MB` rather than let the
+sweep delete what it stored first. A track whose artwork is its own (Navidrome
+gives those an id per track) is cached when it is played. This one is gated on
+the administrator flag, and a server that does not answer is refused: it has
+the music server render every cover in the library. On Jellyfin the covers are
+kept for the administrator's account only, since the cache key carries the
+viewer there. One fill runs at a time, and a restart ends it; starting again
+skips what is held.
+
 ## Logging
 
 The process writes to stdout and stderr. Whatever runs the container decides
@@ -285,8 +300,8 @@ The events at each level, by name:
 | Level | Events |
 | --- | --- |
 | `error` | `request` at 5xx or thrown, `unhandled` with a stack, `config-invalid`, `sign-in-failed`, `quick-connect-failed` on a fault in this server |
-| `warn` | `request-slow`, `radio-failed` (with the station's id and the `kind`: refused, unreachable or not_audio), `log-file-failed`, `cross-origin-blocked`, `sign-in-rejected`, `sign-in-throttled`, `quick-connect-throttled`, `quick-connect-failed`, `sessions-destroyed`, `upstream-timeout` (with the `phase` when it was the body), `upstream-oversized`, `upstream-unreachable`, `database-connection-lost`, `section-failed`, `cover-write-failed`, `history-write-failed`, `history-import-failed`, `transcode-read-failed`, `autoeq-failed` (with `what`: the index or a profile), `autoeq-store-failed`, `scrobbler-failed` (with the `step`: status, a link, an unlink, or a refused Last.fm return) |
-| `info` | `started`, `autoeq-index` (the status, 304 for an unchanged index, and how many profiles it lists), `signed-in` (with `method=quick-connect` for a Quick Connect sign-in), `quick-connect-started`, `scrobbler-linked`, `scrobbler-unlinked`, `cover-cache-cleared`, `cover-cache-swept`, `history-imported` (with how many songs the music server had played and how many plays were added) |
+| `warn` | `request-slow`, `radio-failed` (with the station's id and the `kind`: refused, unreachable or not_audio), `log-file-failed`, `cross-origin-blocked`, `sign-in-rejected`, `sign-in-throttled`, `quick-connect-throttled`, `quick-connect-failed`, `sessions-destroyed`, `upstream-timeout` (with the `phase` when it was the body), `upstream-oversized`, `upstream-unreachable`, `database-connection-lost`, `section-failed`, `cover-write-failed`, `cover-fill-failed`, `history-write-failed`, `history-import-failed`, `transcode-read-failed`, `autoeq-failed` (with `what`: the index or a profile), `autoeq-store-failed`, `scrobbler-failed` (with the `step`: status, a link, an unlink, or a refused Last.fm return) |
+| `info` | `started`, `autoeq-index` (the status, 304 for an unchanged index, and how many profiles it lists), `signed-in` (with `method=quick-connect` for a Quick Connect sign-in), `quick-connect-started`, `scrobbler-linked`, `scrobbler-unlinked`, `cover-cache-cleared`, `cover-cache-swept`, `cover-fill-started`, `cover-fill-finished` (with the `state` it ended in, and how many covers it stored and failed), `history-imported` (with how many songs the music server had played and how many plays were added) |
 | `debug` | `request` (one per request, with its path, status and duration), `upstream` (one per music-server call, with its time), `cover-hit`, `cover-miss`, `cover-stored`, `unauthenticated` |
 
 ### Working out why something is slow
