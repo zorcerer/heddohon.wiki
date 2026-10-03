@@ -269,8 +269,10 @@ and no covers. It uses the stored sign-in of the administrator who switched it
 on, goes on after that account signs out, and switches itself off if the music
 server stops listing the account as an administrator. A music server that is
 not answering is asked again within the hour. After the account's password
-changes on the music server, the repeats fail (`cover-fill-failed`) until the
-account signs in again.
+changes on the music server, the repeats fail (`cover-fill-failed`), and the
+switch is off once the account signs in with the new password: it is switched
+on again by whoever holds the account then. The account it runs as can switch
+it off whether or not it is still an administrator.
 
 ## Logging
 
