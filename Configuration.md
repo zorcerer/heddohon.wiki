@@ -262,6 +262,16 @@ kept for the administrator's account only, since the cache key carries the
 viewer there. One fill runs at a time, and a restart ends it; starting again
 skips what is held.
 
+**Keep it filled**, a switch under it, has the server repeat the fill once a
+day and after a restart, so covers added since are cached before anyone opens
+them. A repeat over a library that is all held costs the reads of the library
+and no covers. It uses the stored sign-in of the administrator who switched it
+on, goes on after that account signs out, and switches itself off if the music
+server stops listing the account as an administrator. A music server that is
+not answering is asked again within the hour. After the account's password
+changes on the music server, the repeats fail (`cover-fill-failed`) until the
+account signs in again.
+
 ## Logging
 
 The process writes to stdout and stderr. Whatever runs the container decides
@@ -301,7 +311,7 @@ The events at each level, by name:
 | --- | --- |
 | `error` | `request` at 5xx or thrown, `unhandled` with a stack, `config-invalid`, `sign-in-failed`, `quick-connect-failed` on a fault in this server |
 | `warn` | `request-slow`, `radio-failed` (with the station's id and the `kind`: refused, unreachable or not_audio), `log-file-failed`, `cross-origin-blocked`, `sign-in-rejected`, `sign-in-throttled`, `quick-connect-throttled`, `quick-connect-failed`, `sessions-destroyed`, `upstream-timeout` (with the `phase` when it was the body), `upstream-oversized`, `upstream-unreachable`, `database-connection-lost`, `section-failed`, `cover-write-failed`, `cover-fill-failed`, `history-write-failed`, `history-import-failed`, `transcode-read-failed`, `autoeq-failed` (with `what`: the index or a profile), `autoeq-store-failed`, `scrobbler-failed` (with the `step`: status, a link, an unlink, or a refused Last.fm return) |
-| `info` | `started`, `autoeq-index` (the status, 304 for an unchanged index, and how many profiles it lists), `signed-in` (with `method=quick-connect` for a Quick Connect sign-in), `quick-connect-started`, `scrobbler-linked`, `scrobbler-unlinked`, `cover-cache-cleared`, `cover-cache-swept`, `cover-fill-started`, `cover-fill-finished` (with the `state` it ended in, and how many covers it stored and failed), `history-imported` (with how many songs the music server had played and how many plays were added) |
+| `info` | `started`, `autoeq-index` (the status, 304 for an unchanged index, and how many profiles it lists), `signed-in` (with `method=quick-connect` for a Quick Connect sign-in), `quick-connect-started`, `scrobbler-linked`, `scrobbler-unlinked`, `cover-cache-cleared`, `cover-cache-swept`, `cover-fill-kept` (who has the fill repeated daily, or `nobody`), `cover-fill-started`, `cover-fill-finished` (with the `state` it ended in, and how many covers it stored and failed), `history-imported` (with how many songs the music server had played and how many plays were added) |
 | `debug` | `request` (one per request, with its path, status and duration), `upstream` (one per music-server call, with its time), `cover-hit`, `cover-miss`, `cover-stored`, `unauthenticated` |
 
 ### Working out why something is slow
