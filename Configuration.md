@@ -278,6 +278,50 @@ switch is off once the account signs in with the new password: it is switched
 on again by whoever holds the account then. The account it runs as can switch
 it off whether or not it is still an administrator.
 
+## Discord and ListenBrainz
+
+On the `dev` image, and in the next release. Both are off until the operator
+turns them on, and each account links its own under Settings, Account, "Your
+plays, elsewhere". Nothing is sent while the account has "Report playback"
+off.
+
+### A Discord channel
+
+![A play as it is posted: the webhook's name, the title, the artist, the album and the cover](images/discord-post.png)
+
+*A drawing of a post, not a capture from Discord.*
+
+1. Set `HEDDOHON_DISCORD=true` and restart.
+2. In Discord, open the channel's settings: Edit channel, Integrations,
+   Webhooks, New webhook. The name and the picture given to it there are what
+   the posts appear under. Copy its address.
+3. In Heddohon, paste the address under Settings, Account, and press Link.
+
+Each track played past half its length, or four minutes, is then posted to the
+channel: the title, the artist, the album and the cover. The cover is uploaded
+with the post at 256px, as a JPEG, PNG, WebP or GIF of up to 1 MB. A post
+carries neither the address of this server nor the account's user name.
+Discord's servers see the address the request comes from.
+
+Posts are limited to 5 in a row and then one every 20 seconds for an account.
+A webhook deleted on Discord is unlinked by the first play that finds it gone.
+Unlinking does not remove posts already in the channel.
+
+### ListenBrainz
+
+1. Set `HEDDOHON_LISTENBRAINZ=true` and restart.
+2. On ListenBrainz, copy the user token from your settings page.
+3. In Heddohon, paste it under Settings, Account, and press Link.
+
+The server sends what is playing at the start of a track, and a listen when
+the play counts. Each account links a token of its own. On Navidrome,
+ListenBrainz can also be linked under Scrobbling, where Navidrome sends the
+plays from every player: Settings refuses the one while the other is linked,
+so a play is not sent twice.
+
+A webhook address and a token are kept encrypted, are not shown again, and are
+removed when the account's password changes on the music server.
+
 ## Logging
 
 The process writes to stdout and stderr. Whatever runs the container decides
