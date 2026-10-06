@@ -39,6 +39,14 @@ original, and the player reports that it could not load the track. The bitrate
 is a ceiling rather than a promise, because a server configured lower will send
 less.
 
+On the `dev` image one thing in a transcode is rewritten on the way. ffmpeg
+gives each Ogg stream it writes a random serial number, carried in every page
+under a checksum, so two conversions of one track to Opus differ in those
+bytes. A browser keeps the part of a track it has fetched and asks for the
+rest by range, and a track whose rest came from a second conversion ended
+there or restarted. Heddohon writes a fixed serial into each page and
+recomputes its checksum. The audio packets are passed on as they came.
+
 Switching either way re-opens the current track at the position it had reached,
 which means a short gap while the new stream is fetched. The URL carries the
 mode for a reason: a browser caches a stream response per URL, so without it the

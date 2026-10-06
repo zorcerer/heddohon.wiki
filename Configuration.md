@@ -130,7 +130,7 @@ npm run build && npm start   # production
 | `HEDDOHON_AUTOEQ_URL` | no | `https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results` | The `results` directory of AutoEq to read, for a mirror. Only read when the above is `true`. The index is kept in `HEDDOHON_DATA_DIR/autoeq-index.json`. |
 | `HEDDOHON_DISCORD` | no | `false` | On the `dev` image, and in the next release. Lets an account paste a Discord webhook address under Settings, Account, and posts each track it plays past half its length, or four minutes, to that channel: the title, artist, album and cover, under the webhook's own name. The cover is uploaded with the post at 256px (JPEG, PNG, WebP or GIF, up to 1 MB). The account's user name is not posted. When `true`, the server sends those to Discord for each account that links a channel, at most 5 in a burst and then one every 20 seconds. Nothing is sent while the account has "Report playback" off. |
 | `HEDDOHON_DISCORD_URL` | no | `https://discord.com` | Where webhook requests are sent. Only read when the above is `true`. |
-| `HEDDOHON_LISTENBRAINZ` | no | `false` | On the `dev` image, and in the next release. Lets each account paste a ListenBrainz user token of its own under Settings, Account, on Jellyfin or Navidrome. The server then sends ListenBrainz what is playing at the start of a track and a listen when the play counts. The token is kept encrypted and is not shown again. Linking through Navidrome still works; Settings refuses the one while the other is linked, so a play is not sent twice. |
+| `HEDDOHON_LISTENBRAINZ` | no | `false` | On the `dev` image, and in the next release. Lets each account paste a ListenBrainz user token of its own under Settings, Account, on Jellyfin or Navidrome. The server then sends ListenBrainz what is playing at the start of a track and a listen when the play counts. The token is kept encrypted and is not shown again. On the `dev` image, an account on a Navidrome that links ListenBrainz itself is offered that one setting, under Scrobbling, and not this one. |
 | `HEDDOHON_LISTENBRAINZ_URL` | no | `https://api.listenbrainz.org` | The ListenBrainz API to send to, for a server of your own. Only read when the above is `true`. |
 | `HEDDOHON_FOLDERS` | no | `true` | The Folders page, which browses the library as it is laid out on disk, and playing a folder. `false` removes the page, its links and the route behind it, for a library whose folder names are not for its listeners. |
 | `HEDDOHON_RADIO` | no | `true` | The Radio page, for the internet radio stations Navidrome lists (Jellyfin has none). A station is played through this server, which fetches its stream when a listener plays it. `false` removes the page and the route. |
@@ -314,10 +314,13 @@ Unlinking does not remove posts already in the channel.
 3. In Heddohon, paste it under Settings, Account, and press Link.
 
 The server sends what is playing at the start of a track, and a listen when
-the play counts. Each account links a token of its own. On Navidrome,
-ListenBrainz can also be linked under Scrobbling, where Navidrome sends the
-plays from every player: Settings refuses the one while the other is linked,
-so a play is not sent twice.
+the play counts. Each account links a token of its own.
+
+Navidrome links ListenBrainz itself, under Scrobbling, and sends the plays
+from every player. On the `dev` image an account on such a server is offered
+that setting alone: the field here is for Jellyfin, for a Navidrome with
+ListenBrainz turned off, and for other Subsonic servers. An account that
+linked a token here before keeps the row, to unlink it.
 
 A webhook address and a token are kept encrypted, are not shown again, and are
 removed when the account's password changes on the music server.
@@ -407,15 +410,20 @@ above.
 `getArtistInfo2` on an artist page, and `getSimilarSongs2` on an album page,
 grouping the tracks that come back into the albums they belong to. Navidrome
 fills both from Last.fm, and Last.fm needs an API key that Navidrome does not
-ship with. Without `ND_LASTFM_APIKEY` and `ND_LASTFM_SECRET` set, both
-endpoints return nothing, and Heddohon renders no shelf rather than an empty
-one. A key is free from <https://www.last.fm/api/account/create>. Artist
-biographies come from the same place, so a Navidrome with no key shows no
-biography either.
+ship with. Without `ND_LASTFM_APIKEY` and `ND_LASTFM_SECRET` set, the first
+returns nothing and the second returns the artist's own tracks, which the
+shelf leaves out. A key is free from <https://www.last.fm/api/account/create>.
+Artist biographies come from the same place, so a Navidrome with no key shows
+no biography either.
+
+On the `dev` image, an album's shelf that this leaves short of its eight is
+filled from the library: random tracks in the album's genre, grouped into
+their albums, or from the two years either side of its own where it has no
+genre. An artist's shelf is not filled this way.
 
 **Jellyfin.** `/Artists/{id}/Similar` and `/Albums/{id}/Similar` are computed
 by Jellyfin from its own metadata (genres, tags, people). No external service
 and no extra configuration.
 
-Nothing is computed by Heddohon. An empty shelf means the server returned
+Nothing else is computed by Heddohon. An empty shelf means the server returned
 nothing, and the server log records the call if it failed outright.
