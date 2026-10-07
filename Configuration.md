@@ -338,7 +338,19 @@ in Navidrome:
   play made in Heddohon is noted once;
 - "Import play history", under Settings, Listening history, brings in every
   play Navidrome kept, each at its date. Without the plugin it has one play
-  per track, at the date it was last played.
+  per track, at the date it was last played;
+- the Devices button in the player lists the other apps signed in as you
+  that are playing, each with its track, and "Continue here" plays that track
+  in this browser from where the app has got to, in place of the queue. The
+  app goes on playing: Navidrome has no way to pause a client. Few apps
+  report their position so far. For one that only says a track started,
+  which is most, the dialog says so, and the time is where the track would be
+  had it played without a pause. It needs `HEDDOHON_REMOTE_CONTROL`;
+- Listening now can include what an account plays in other apps. It is off
+  for every account until it turns on "Include what I play in other apps"
+  under Settings, Account, beside "Show others what I play". With both on,
+  the others see it with no browser of that account open. An app that does
+  not say when it pauses is shown until its track would have ended.
 
 It needs Navidrome 0.64 or later.
 
@@ -365,7 +377,9 @@ Navidrome turns a plugin off when its file changes: after replacing
 `heddohon.ndp` with a newer one, enable it again under Plugins.
 
 The plugin sends Heddohon a user name, a track id and a time for each play,
-and contacts nothing else. What the token allows is in
+and for what a client is playing now the track, whether it plays or is
+paused, the position and the client's name. It contacts nothing else, and
+what an app is playing is held in memory and not stored. What the token allows is in
 [SECURITY.md](https://github.com/zorcerer/heddohon/blob/dev/SECURITY.md#plays-from-the-navidrome-plugin),
 and the plugin's own notes, with what its log lines mean, are in
 [plugin/navidrome](https://github.com/zorcerer/heddohon/tree/dev/plugin/navidrome).
