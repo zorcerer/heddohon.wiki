@@ -358,9 +358,9 @@ It needs Navidrome 0.64 or later.
    as `HEDDOHON_NAVIDROME_PLUGIN_TOKEN` and restart Heddohon. It must not be
    the value of `HEDDOHON_SECRET`.
 2. Put `heddohon.ndp` in Navidrome's plugins folder (`plugins` in its data
-   folder) and restart Navidrome. The file is attached to each release from
-   the one after 0.6.0; until then, `plugin/navidrome/build.sh` in the
-   repository builds it.
+   folder) and restart Navidrome. The plugin has a repository of its own,
+   [heddohon-navidrome-plugin](https://github.com/zorcerer/heddohon-navidrome-plugin):
+   the file is attached to its releases, and `build.sh` there builds it.
 3. In Navidrome, under Plugins, open Heddohon and fill in the address
    Navidrome reaches Heddohon at and the token. Where that address is not the
    one Heddohon is opened at in a browser, also fill in "Heddohon's public
@@ -381,8 +381,9 @@ and for what a client is playing now the track, whether it plays or is
 paused, the position and the client's name. It contacts nothing else, and
 what an app is playing is held in memory and not stored. What the token allows is in
 [SECURITY.md](https://github.com/zorcerer/heddohon/blob/dev/SECURITY.md#plays-from-the-navidrome-plugin),
-and the plugin's own notes, with what its log lines mean, are in
-[plugin/navidrome](https://github.com/zorcerer/heddohon/tree/dev/plugin/navidrome).
+and the plugin's own notes, with what its log lines mean and the messages it
+sends, are in
+[its repository](https://github.com/zorcerer/heddohon-navidrome-plugin#readme).
 
 ## Logging
 
