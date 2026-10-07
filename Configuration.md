@@ -136,6 +136,7 @@ npm run build && npm start   # production
 | `HEDDOHON_FOLDERS` | no | `true` | The Folders page, which browses the library as it is laid out on disk, and playing a folder. `false` removes the page, its links and the route behind it, for a library whose folder names are not for its listeners. |
 | `HEDDOHON_RADIO` | no | `true` | The Radio page, for the internet radio stations Navidrome lists (Jellyfin has none). A station is played through this server, which fetches its stream when a listener plays it. `false` removes the page and the route. |
 | `HEDDOHON_RADIO_PRIVATE` | no | `false` | Allows a station on a private, loopback or link-local address, for a stream served on your own network. Off, such a station is refused. A station on the internet still cannot redirect the server to a private address: only a hop that was itself on one may lead to another. |
+| `HEDDOHON_NAVIDROME_PLUGIN_TOKEN` | no | none | On the `dev` image, for the release after 0.6.0. Set, it turns on `/api/plugin/navidrome`, which the Heddohon plugin for Navidrome posts to: the plays made in other apps go into each account's listening history, and "Import play history" brings in every play Navidrome kept. At least 32 characters, and not the value of `HEDDOHON_SECRET`: `openssl rand -hex 32`. The plugin's settings in Navidrome take the same value. Unset, the route answers 404. See [The Navidrome plugin](#the-navidrome-plugin). |
 | `HEDDOHON_ANDROID_FINGERPRINTS` | no | none | SHA-256 certificate fingerprints, comma-separated, of an Android app you built and signed yourself. The server already vouches for the released app (`/.well-known/assetlinks.json`), which is what lets it open without an address bar; this adds your own key beside it. |
 | `HEDDOHON_LOG_LEVEL` | no | `error` | `error`, `warn`, `info` or `debug`. |
 | `HEDDOHON_LOG_FORMAT` | no | `text` | `json` emits one object per line instead. |
@@ -326,6 +327,49 @@ linked a token here before keeps the row, to unlink it.
 A webhook address and a token are kept encrypted, are not shown again, and are
 removed when the account's password changes on the music server.
 
+## The Navidrome plugin
+
+On the `dev` image, for the release after 0.6.0. Navidrome tells a plugin of
+each track a user finishes, whichever app played it. With the Heddohon plugin
+in Navidrome:
+
+- a play in Symfonium, DSub or Navidrome's own player is noted in Recently
+  played and counted in Your listening, beside the plays made in Heddohon. A
+  play made in Heddohon is noted once;
+- "Import play history", under Settings, Listening history, brings in every
+  play Navidrome kept, each at its date. Without the plugin it has one play
+  per track, at the date it was last played.
+
+It needs Navidrome 0.64 or later.
+
+1. Choose a token of at least 32 characters (`openssl rand -hex 32`), set it
+   as `HEDDOHON_NAVIDROME_PLUGIN_TOKEN` and restart Heddohon. It must not be
+   the value of `HEDDOHON_SECRET`.
+2. Put `heddohon.ndp` in Navidrome's plugins folder (`plugins` in its data
+   folder) and restart Navidrome. The file is attached to each release from
+   the one after 0.6.0; until then, `plugin/navidrome/build.sh` in the
+   repository builds it.
+3. In Navidrome, under Plugins, open Heddohon and fill in the address
+   Navidrome reaches Heddohon at and the token. Where that address is not the
+   one Heddohon is opened at in a browser, also fill in "Heddohon's public
+   address" with the value of `ORIGIN`.
+4. Choose the users it covers, or all of them, and enable it.
+
+Settings, Listening history, then shows "Plays from other apps", which each
+account can turn off for itself, and says when the plugin has not been heard
+from in the last minute. A user who has never signed in to Heddohon has no
+history there, and its plays are dropped. A play made while Heddohon is down
+is kept by Navidrome and sent again, at its original time.
+
+Navidrome turns a plugin off when its file changes: after replacing
+`heddohon.ndp` with a newer one, enable it again under Plugins.
+
+The plugin sends Heddohon a user name, a track id and a time for each play,
+and contacts nothing else. What the token allows is in
+[SECURITY.md](https://github.com/zorcerer/heddohon/blob/dev/SECURITY.md#plays-from-the-navidrome-plugin),
+and the plugin's own notes, with what its log lines mean, are in
+[plugin/navidrome](https://github.com/zorcerer/heddohon/tree/dev/plugin/navidrome).
+
 ## Logging
 
 The process writes to stdout and stderr. Whatever runs the container decides
@@ -364,9 +408,9 @@ The events at each level, by name:
 | Level | Events |
 | --- | --- |
 | `error` | `request` at 5xx or thrown, `unhandled` with a stack, `config-invalid`, `sign-in-failed`, `quick-connect-failed` on a fault in this server |
-| `warn` | `request-slow`, `radio-failed` (with the station's id and the `kind`: refused, unreachable or not_audio), `log-file-failed`, `cross-origin-blocked`, `sign-in-rejected`, `sign-in-throttled`, `quick-connect-throttled`, `quick-connect-failed`, `sessions-destroyed`, `upstream-timeout` (with the `phase` when it was the body), `upstream-oversized`, `upstream-unreachable`, `database-connection-lost`, `section-failed`, `cover-write-failed`, `cover-fill-failed`, `integration-failed` (with the `kind`, discord or listenbrainz, the status, and whether it was unlinked), `history-write-failed`, `history-import-failed`, `transcode-read-failed`, `autoeq-failed` (with `what`: the index or a profile), `autoeq-store-failed`, `scrobbler-failed` (with the `step`: status, a link, an unlink, or a refused Last.fm return) |
-| `info` | `started`, `autoeq-index` (the status, 304 for an unchanged index, and how many profiles it lists), `signed-in` (with `method=quick-connect` for a Quick Connect sign-in), `quick-connect-started`, `scrobbler-linked`, `scrobbler-unlinked`, `integration-linked`, `integration-unlinked`, `cover-cache-cleared`, `cover-cache-swept`, `cover-fill-kept` (who has the fill repeated daily, or `nobody`), `cover-fill-started`, `cover-fill-finished` (with the `state` it ended in, and how many covers it stored and failed), `history-imported` (with how many songs the music server had played and how many plays were added) |
-| `debug` | `request` (one per request, with its path, status and duration), `upstream` (one per music-server call, with its time), `cover-hit`, `cover-miss`, `cover-stored`, `unauthenticated` |
+| `warn` | `request-slow`, `radio-failed` (with the station's id and the `kind`: refused, unreachable or not_audio), `log-file-failed`, `cross-origin-blocked`, `plugin-refused` (a request to the Navidrome plugin's route without its token), `sign-in-rejected`, `sign-in-throttled`, `quick-connect-throttled`, `quick-connect-failed`, `sessions-destroyed`, `upstream-timeout` (with the `phase` when it was the body), `upstream-oversized`, `upstream-unreachable`, `database-connection-lost`, `section-failed`, `cover-write-failed`, `cover-fill-failed`, `integration-failed` (with the `kind`, discord or listenbrainz, the status, and whether it was unlinked), `history-write-failed`, `history-import-failed`, `transcode-read-failed`, `autoeq-failed` (with `what`: the index or a profile), `autoeq-store-failed`, `scrobbler-failed` (with the `step`: status, a link, an unlink, or a refused Last.fm return) |
+| `info` | `started`, `autoeq-index` (the status, 304 for an unchanged index, and how many profiles it lists), `signed-in` (with `method=quick-connect` for a Quick Connect sign-in), `quick-connect-started`, `scrobbler-linked`, `scrobbler-unlinked`, `integration-linked`, `integration-unlinked`, `cover-cache-cleared`, `cover-cache-swept`, `cover-fill-kept` (who has the fill repeated daily, or `nobody`), `cover-fill-started`, `cover-fill-finished` (with the `state` it ended in, and how many covers it stored and failed), `history-imported` (with how many songs the music server had played and how many plays were added; with `from=scrobbles`, how many plays the Navidrome plugin sent) |
+| `debug` | `request` (one per request, with its path, status and duration), `upstream` (one per music-server call, with its time), `cover-hit`, `cover-miss`, `cover-stored`, `unauthenticated`, `plugin-plays` (how many plays the Navidrome plugin sent in a request and how many went into a history), `plugin-play-dropped` (with `why`: the account's credential was refused, or it cannot read the song) |
 
 ### Working out why something is slow
 
