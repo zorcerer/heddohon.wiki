@@ -660,7 +660,8 @@ into it.
 - **Animated backgrounds**: Grid Pattern, Dot Pattern, Flickering Grid, Retro
   Grid, Ripple, Background Boxes. The ambient field is the one background. A
   second moving layer would sit behind the glass and be blurred into the tint.
-  An aurora was adopted on 2026-09-25 as a setting, off by default: bands of
+  An aurora was adopted on 2026-09-25 as a setting, off by default, and moves
+  by default from 0.6.0 (Settings holds it still or turns it off): bands of
   the room's own hues, blurred 48px, moved by `transform` in 3 steps a second,
   masked clear of the top and bottom edges. Each step redraws every glass
   surface over it (33 percent of a core in software rendering, 1 percent held

@@ -39,7 +39,7 @@ original, and the player reports that it could not load the track. The bitrate
 is a ceiling rather than a promise, because a server configured lower will send
 less.
 
-On the `dev` image one thing in a transcode is rewritten on the way. ffmpeg
+From 0.6.0 one thing in a transcode is rewritten on the way. ffmpeg
 gives each Ogg stream it writes a random serial number, carried in every page
 under a checksum, so two conversions of one track to Opus differ in those
 bytes. A browser keeps the part of a track it has fetched and asks for the

@@ -123,14 +123,15 @@ npm run build && npm start   # production
 | `HEDDOHON_COVER_CACHE_MB` | no | `512` | Disk budget for cached cover art, in megabytes. `0` switches the cache off. |
 | `HEDDOHON_SHARING` | no | `true` | Song links. `false` hides the share buttons, refuses new links, and stops existing links from opening. Read at startup, so a change takes a restart. Links are kept, and open again if it is set back to `true`. |
 | `HEDDOHON_DOWNLOADS` | no | `true` | The "Download original" link in the player's track details, and the route behind it. `false` removes both. Signed-in browsers are sent the same files to play them, so this is not copy protection. |
-| `HEDDOHON_REMOTE_CONTROL` | no | `true` | The player's Devices button, which pauses, skips, seeks and moves the queue between browsers signed in to the same account, and the routes behind it (`/api/remote`). Each browser with the player open holds `/api/remote/events` open as a server-sent events stream; a reverse proxy must not buffer it (nginx: `proxy_buffering off`, or the `X-Accel-Buffering: no` header Heddohon sends). The browsers are known to one process, so set `false` when running more than one behind a load balancer. Listening together uses the same in-memory registry, and is off when this is `false`. |
+| `HEDDOHON_REMOTE_CONTROL` | no | `true` | The player's Devices button, which pauses, skips, seeks and moves the queue between browsers signed in to the same account, and the routes behind it (`/api/remote`). Each browser with the player open holds `/api/remote/events` open as a server-sent events stream; a reverse proxy must not buffer it (nginx: `proxy_buffering off`, or the `X-Accel-Buffering: no` header Heddohon sends). The browsers are known to one process, so set `false` when running more than one behind a load balancer. Listening together uses the same in-memory registry, and is off when this is `false`. From 0.6.0 an account on the host's music server can join a listen-together session as a member and add tracks to the host's queue. |
+| `HEDDOHON_LISTENERS` | no | `true` | From 0.6.0. Listening now: accounts signed in to this Heddohon can see what each other is playing. An account is shown only after it turns on "Show others what I play" under Settings, Account, where it also sets a display name of up to 32 characters and a picture; an account that is not shown still sees the others. While an account that is shown plays, every other signed-in account is sent its name, its picture and the track, and nothing of it is stored: a pause, a closed browser and signing out take it out of the list. `false` removes the pill, the popup, the section in Settings and the routes under `/api/profile`. It is sent down the remote control's event stream, so it is off when `HEDDOHON_REMOTE_CONTROL` is `false`. |
 | `HEDDOHON_LYRICS_LRCLIB` | no | `false` | Lyrics from LRCLIB for tracks the music server has no synced lyrics for. When `true`, the server sends the artist, title, album and length of each such track to LRCLIB when its lyrics are opened. |
 | `HEDDOHON_LYRICS_LRCLIB_URL` | no | `https://lrclib.net` | Base URL of the LRCLIB instance to ask, for a self-hosted copy. Only read when the above is `true`. |
 | `HEDDOHON_AUTOEQ` | no | `false` | Headphone corrections from the AutoEq database, searched by name under Settings, Playback, Equaliser. When `true`, the server fetches the index of profiles once a day, and the correction of each headphone chosen, from the URL below. That host learns this server's address and which headphones were chosen. Importing a ParametricEQ.txt works either way and contacts nothing. |
 | `HEDDOHON_AUTOEQ_URL` | no | `https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results` | The `results` directory of AutoEq to read, for a mirror. Only read when the above is `true`. The index is kept in `HEDDOHON_DATA_DIR/autoeq-index.json`. |
-| `HEDDOHON_DISCORD` | no | `false` | On the `dev` image, and in the next release. Lets an account paste a Discord webhook address under Settings, Account, and posts each track it plays past half its length, or four minutes, to that channel: the title, artist, album and cover, under the webhook's own name. The cover is uploaded with the post at 256px (JPEG, PNG, WebP or GIF, up to 1 MB). The account's user name is not posted. When `true`, the server sends those to Discord for each account that links a channel, at most 5 in a burst and then one every 20 seconds. Nothing is sent while the account has "Report playback" off. |
+| `HEDDOHON_DISCORD` | no | `false` | From 0.6.0. Lets an account paste a Discord webhook address under Settings, Account, and posts each track it plays past half its length, or four minutes, to that channel: the title, artist, album and cover, under the webhook's own name. The cover is uploaded with the post at 256px (JPEG, PNG, WebP or GIF, up to 1 MB). The account's user name is not posted. When `true`, the server sends those to Discord for each account that links a channel, at most 5 in a burst and then one every 20 seconds. Nothing is sent while the account has "Report playback" off. |
 | `HEDDOHON_DISCORD_URL` | no | `https://discord.com` | Where webhook requests are sent. Only read when the above is `true`. |
-| `HEDDOHON_LISTENBRAINZ` | no | `false` | On the `dev` image, and in the next release. Lets each account paste a ListenBrainz user token of its own under Settings, Account, on Jellyfin or Navidrome. The server then sends ListenBrainz what is playing at the start of a track and a listen when the play counts. The token is kept encrypted and is not shown again. On the `dev` image, an account on a Navidrome that links ListenBrainz itself is offered that one setting, under Scrobbling, and not this one. |
+| `HEDDOHON_LISTENBRAINZ` | no | `false` | From 0.6.0. Lets each account paste a ListenBrainz user token of its own under Settings, Account, on Jellyfin or Navidrome. The server then sends ListenBrainz what is playing at the start of a track and a listen when the play counts. The token is kept encrypted and is not shown again. An account on a Navidrome that links ListenBrainz itself is offered that one setting, under Scrobbling, and not this one. |
 | `HEDDOHON_LISTENBRAINZ_URL` | no | `https://api.listenbrainz.org` | The ListenBrainz API to send to, for a server of your own. Only read when the above is `true`. |
 | `HEDDOHON_FOLDERS` | no | `true` | The Folders page, which browses the library as it is laid out on disk, and playing a folder. `false` removes the page, its links and the route behind it, for a library whose folder names are not for its listeners. |
 | `HEDDOHON_RADIO` | no | `true` | The Radio page, for the internet radio stations Navidrome lists (Jellyfin has none). A station is played through this server, which fetches its stream when a listener plays it. `false` removes the page and the route. |
@@ -195,7 +196,7 @@ without touching their tables. When the connection is not encrypted, a
 
 **Moving from SQLite.** On the first start against an empty database, if
 `heddohon.db` is in `HEDDOHON_DATA_DIR`, it is copied across: accounts,
-settings, saved queues, share links, linked Discord channels and ListenBrainz tokens, and listening history (with each play's track details). Sessions and sign-in counters are not,
+settings, saved queues, share links, linked Discord channels and ListenBrainz tokens, the profiles of Listening now (display name, picture and whether the account is shown), and listening history (with each play's track details). Sessions and sign-in counters are not,
 so everyone signs in once. Stored music-server credentials are copied sealed,
 so `HEDDOHON_SECRET` must stay the same. The copy is one transaction and the
 SQLite file is only read; a `sqlite_import` row in the `meta` table records
@@ -251,7 +252,7 @@ server that does may refuse it; gating on an answer that can be absent would
 lock an operator out of a button on their own instance, to protect against an
 action whose whole cost is that some covers are fetched once more.
 
-On the `dev` image, and in the next release: an account the music server
+From 0.6.0, an account the music server
 lists as an administrator also has **Cache every cover** there. The server
 reads every album, artist and playlist and stores each cover at the sizes the
 pages draw: 96, 384, 512 and 1024 pixels for an album, 96 and 384 for an artist
@@ -280,7 +281,7 @@ it off whether or not it is still an administrator.
 
 ## Discord and ListenBrainz
 
-On the `dev` image, and in the next release. Both are off until the operator
+From 0.6.0. Both are off until the operator
 turns them on, and each account links its own under Settings, Account, "Your
 plays, elsewhere". Nothing is sent while the account has "Report playback"
 off.
@@ -317,7 +318,7 @@ The server sends what is playing at the start of a track, and a listen when
 the play counts. Each account links a token of its own.
 
 Navidrome links ListenBrainz itself, under Scrobbling, and sends the plays
-from every player. On the `dev` image an account on such a server is offered
+from every player. An account on such a server is offered
 that setting alone: the field here is for Jellyfin, for a Navidrome with
 ListenBrainz turned off, and for other Subsonic servers. An account that
 linked a token here before keeps the row, to unlink it.
@@ -416,7 +417,7 @@ shelf leaves out. A key is free from <https://www.last.fm/api/account/create>.
 Artist biographies come from the same place, so a Navidrome with no key shows
 no biography either.
 
-On the `dev` image, an album's shelf that this leaves short of its eight is
+From 0.6.0, an album's shelf that this leaves short of its eight is
 filled from the library: random tracks in the album's genre, grouped into
 their albums, or from the two years either side of its own where it has no
 genre. An artist's shelf is not filled this way.
