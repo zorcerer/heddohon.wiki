@@ -40,9 +40,17 @@ The template behind the listing is in this repository at
 `ca_profile.xml`. Both point at raw URLs on this repository, which have to
 resolve without a login for CA to render the icon and the readme.
 
-Three settings are worth getting right before the first start: `HEDDOHON_SECRET`,
-at least one music-server URL (resolved by the container, so a LAN address is
-the right answer), and `ORIGIN` if you reach it through a reverse proxy.
+Four settings are worth getting right before the first start:
+`HEDDOHON_SECRET`; at least one music-server URL (resolved by the container,
+so a LAN address is the right answer); `ORIGIN`, which the form calls Public
+URL; and, over plain http, `HEDDOHON_COOKIE_SECURE=false` (Secure cookie, under
+Advanced), or the sign-in does not stick.
+
+`ORIGIN` is the address Heddohon is opened at, exactly as the browser shows
+it: `http://192.168.1.10:3000` on the LAN, or `https://music.example.com`
+behind a reverse proxy. It is needed in both cases. Without it the server
+takes every request for https, and a sign-in from any other address is
+refused with a 403.
 
 The image runs as the unprivileged `node` user, UID 1000, while Unraid's appdata
 is owned by nobody:users, 99:100. The template runs the container as 99:100 for
@@ -144,7 +152,7 @@ npm run build && npm start   # production
 | `HEDDOHON_LOG_KEEP_DAYS` | no | `7` | How many days of log files are kept in `HEDDOHON_DATA_DIR/logs`. One file a day; older ones are deleted when the server starts and when the date changes. `0` writes no files. |
 | `HEDDOHON_APP_NAME` | no | `Heddohon` | Branding on the sign-in screen and sidebar. |
 | `HEDDOHON_LOGIN_HINT` | no | none | Optional line of text on the sign-in screen. |
-| `ORIGIN` | behind a proxy | none | Public URL, for CSRF origin checking. |
+| `ORIGIN` | **yes** | none | The address Heddohon is opened at, with its scheme and port: `http://192.168.1.10:3000` on a LAN, `https://music.example.com` behind a proxy. A write whose `Origin` is anything else is refused, sign-in included. Unset, the server takes the request's `Host` header and https for its own address, which is right only behind an https proxy that passes `Host` on. Over plain http every sign-in is then refused with a 403. |
 | `PORT` / `HOST` | no | `3000` / `0.0.0.0` | Listen address. |
 
 `GET /healthz` reports configuration validity without revealing the upstream
