@@ -112,8 +112,19 @@ What changes with it on:
   moves at once and the sound follows 150 ms later; a track that ends by
   itself is not faded, so an album still runs on without a gap.
 - **iPhone and iPad** apply the graph's gains, so the crossfade, normalisation
-  and the sleep timer's fade work there. Whether playback carries on with the
-  screen locked through a graph has not been tested on a device yet.
+  and the sleep timer's fade work there. In the background they have a
+  condition. iOS takes sound from a Web Audio graph for ambient sound, as a
+  game's is, and suspends the graph when the page is no longer in front: up
+  to 0.6.1, with the equaliser switched on, playback fell silent as soon as
+  the installed app lost the screen or the phone locked, while the track's
+  position went on. From 0.6.1-hotfix1 the page
+  declares itself as playback (`navigator.audioSession.type`), with which the
+  graph runs on in the background from iOS 17.5. Before 17.5 iOS suspends it
+  all the same ([WebKit bug 261554](https://bugs.webkit.org/show_bug.cgi?id=261554)),
+  and the sound comes back when the app is brought to the front. With the
+  equaliser off the tracks play straight from the audio elements, which iOS
+  has kept playing in the background since 15.4. Checked against WebKit's
+  bug reports, and not yet on a device.
 - **The audio output.** Chrome and Edge move the graph with
   `AudioContext.setSinkId`. Firefox has no such call, so with an output chosen
   the graph plays into a stream that a separate audio element sends to the

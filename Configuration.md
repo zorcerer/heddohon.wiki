@@ -144,7 +144,7 @@ npm run build && npm start   # production
 | `HEDDOHON_FOLDERS` | no | `true` | The Folders page, which browses the library as it is laid out on disk, and playing a folder. `false` removes the page, its links and the route behind it, for a library whose folder names are not for its listeners. |
 | `HEDDOHON_RADIO` | no | `true` | The Radio page, for the internet radio stations Navidrome lists (Jellyfin has none). A station is played through this server, which fetches its stream when a listener plays it. `false` removes the page and the route. |
 | `HEDDOHON_RADIO_PRIVATE` | no | `false` | Allows a station on a private, loopback or link-local address, for a stream served on your own network. Off, such a station is refused. A station on the internet still cannot redirect the server to a private address: only a hop that was itself on one may lead to another. |
-| `HEDDOHON_NAVIDROME_PLUGIN_TOKEN` | no | none | On the `dev` image, for the release after 0.6.0. Set, it turns on `/api/plugin/navidrome`, which the Heddohon plugin for Navidrome posts to: the plays made in other apps go into each account's listening history, and "Import play history" brings in every play Navidrome kept. At least 32 characters, and not the value of `HEDDOHON_SECRET`: `openssl rand -hex 32`. The plugin's settings in Navidrome take the same value. Unset, the route answers 404. See [The Navidrome plugin](#the-navidrome-plugin). |
+| `HEDDOHON_NAVIDROME_PLUGIN_TOKEN` | no | none | From 0.6.1. Set, it turns on `/api/plugin/navidrome`, which the Heddohon plugin for Navidrome posts to: the plays made in other apps go into each account's listening history, and "Import play history" brings in every play Navidrome kept. At least 32 characters, and not the value of `HEDDOHON_SECRET`: `openssl rand -hex 32`. The plugin's settings in Navidrome take the same value. Unset, the route answers 404. See [The Navidrome plugin](#the-navidrome-plugin). |
 | `HEDDOHON_ANDROID_FINGERPRINTS` | no | none | SHA-256 certificate fingerprints, comma-separated, of an Android app you built and signed yourself. The server already vouches for the released app (`/.well-known/assetlinks.json`), which is what lets it open without an address bar; this adds your own key beside it. |
 | `HEDDOHON_LOG_LEVEL` | no | `error` | `error`, `warn`, `info` or `debug`. |
 | `HEDDOHON_LOG_FORMAT` | no | `text` | `json` emits one object per line instead. |
@@ -337,7 +337,7 @@ removed when the account's password changes on the music server.
 
 ## The Navidrome plugin
 
-On the `dev` image, for the release after 0.6.0. Navidrome tells a plugin of
+From 0.6.1. Navidrome tells a plugin of
 each track a user finishes, whichever app played it. With the Heddohon plugin
 in Navidrome:
 
@@ -388,7 +388,7 @@ The plugin sends Heddohon a user name, a track id and a time for each play,
 and for what a client is playing now the track, whether it plays or is
 paused, the position and the client's name. It contacts nothing else, and
 what an app is playing is held in memory and not stored. What the token allows is in
-[SECURITY.md](https://github.com/zorcerer/heddohon/blob/dev/SECURITY.md#plays-from-the-navidrome-plugin),
+[SECURITY.md](https://github.com/zorcerer/heddohon/blob/main/SECURITY.md#plays-from-the-navidrome-plugin),
 and the plugin's own notes, with what its log lines mean and the messages it
 sends, are in
 [its repository](https://github.com/zorcerer/heddohon-navidrome-plugin#readme).
