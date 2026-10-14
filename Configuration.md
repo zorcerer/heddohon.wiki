@@ -145,6 +145,7 @@ npm run build && npm start   # production
 | `HEDDOHON_RADIO` | no | `true` | The Radio page, for the internet radio stations Navidrome lists (Jellyfin has none). A station is played through this server, which fetches its stream when a listener plays it. `false` removes the page and the route. |
 | `HEDDOHON_RADIO_PRIVATE` | no | `false` | Allows a station on a private, loopback or link-local address, for a stream served on your own network. Off, such a station is refused. A station on the internet still cannot redirect the server to a private address: only a hop that was itself on one may lead to another. |
 | `HEDDOHON_NAVIDROME_PLUGIN_TOKEN` | no | none | From 0.6.1. Set, it turns on `/api/plugin/navidrome`, which the Heddohon plugin for Navidrome posts to: the plays made in other apps go into each account's listening history, and "Import play history" brings in every play Navidrome kept. At least 32 characters, and not the value of `HEDDOHON_SECRET`: `openssl rand -hex 32`. The plugin's settings in Navidrome take the same value. Unset, the route answers 404. See [The Navidrome plugin](#the-navidrome-plugin). |
+| `HEDDOHON_MCP` | no | `false` | Lets each account make a token under Settings, AI, for an AI assistant that speaks the Model Context Protocol, which then searches its library at `/api/mcp` and, if the token allows it, changes its playlists, favourites and ratings. Unset, the first-run setup and an administrator under Settings, AI, turn it on and off; set, it decides, and Settings does not offer the switch. See [AI assistants (MCP)](#ai-assistants-mcp). |
 | `HEDDOHON_ANDROID_FINGERPRINTS` | no | none | SHA-256 certificate fingerprints, comma-separated, of an Android app you built and signed yourself. The server already vouches for the released app (`/.well-known/assetlinks.json`), which is what lets it open without an address bar; this adds your own key beside it. |
 | `HEDDOHON_LOG_LEVEL` | no | `error` | `error`, `warn`, `info` or `debug`. |
 | `HEDDOHON_LOG_FORMAT` | no | `text` | `json` emits one object per line instead. |
@@ -393,6 +394,44 @@ and the plugin's own notes, with what its log lines mean and the messages it
 sends, are in
 [its repository](https://github.com/zorcerer/heddohon-navidrome-plugin#readme).
 
+## AI assistants (MCP)
+
+An AI assistant that speaks the Model Context Protocol (MCP), such as Claude
+Code, can search an account's library and read its favourites, playlists,
+history and listening statistics, and, with a token that allows it, make,
+rename and delete playlists, change their entries, and set favourites and
+ratings. It reaches the music server as that account, and what it reads goes
+to whoever runs its model.
+
+It is off until one of these turns it on:
+
+- `HEDDOHON_MCP=true` in the environment, which then decides it;
+- "AI assistants (MCP)" on the first-run setup page;
+- an administrator of the music server, under Settings, AI, "Allow AI
+  assistants (MCP)". Saved in `setup.json` and taken at once. Not offered
+  where the environment sets the variable.
+
+Each account then makes its own tokens under Settings, AI: a name, and
+whether the token may change the library. The token is shown once. For
+Claude Code, the page also shows the command that adds it:
+
+```sh
+claude mcp add --transport http heddohon https://music.example.com/api/mcp \
+  --header "Authorization: Bearer hhmcp_..."
+```
+
+Another client takes the address, `/api/mcp` on the address Heddohon is opened
+at, and the header `Authorization: Bearer` followed by the token. The endpoint
+is the Streamable HTTP transport without a stream: each `POST` is one JSON-RPC
+message and gets one JSON answer.
+
+A token has no expiry. It ends when the account withdraws it under Settings,
+and with every session of the account: a sign-in with a changed password, or
+the music server refusing the stored credential. Turned off, the endpoint
+answers 404 and the tokens already made stay listed, to be withdrawn. What a
+token allows is in
+[SECURITY.md](https://github.com/zorcerer/heddohon/blob/main/SECURITY.md#ai-assistants-mcp).
+
 ## Logging
 
 The process writes to stdout and stderr. Whatever runs the container decides
@@ -431,9 +470,9 @@ The events at each level, by name:
 | Level | Events |
 | --- | --- |
 | `error` | `request` at 5xx or thrown, `unhandled` with a stack, `config-invalid`, `sign-in-failed`, `quick-connect-failed` on a fault in this server |
-| `warn` | `request-slow`, `radio-failed` (with the station's id and the `kind`: refused, unreachable or not_audio), `log-file-failed`, `cross-origin-blocked`, `plugin-refused` (a request to the Navidrome plugin's route without its token), `sign-in-rejected`, `sign-in-throttled`, `quick-connect-throttled`, `quick-connect-failed`, `sessions-destroyed`, `upstream-timeout` (with the `phase` when it was the body), `upstream-oversized`, `upstream-unreachable`, `database-connection-lost`, `section-failed`, `cover-write-failed`, `cover-fill-failed`, `integration-failed` (with the `kind`, discord or listenbrainz, the status, and whether it was unlinked), `history-write-failed`, `history-import-failed`, `transcode-read-failed`, `autoeq-failed` (with `what`: the index or a profile), `autoeq-store-failed`, `scrobbler-failed` (with the `step`: status, a link, an unlink, or a refused Last.fm return) |
-| `info` | `started`, `autoeq-index` (the status, 304 for an unchanged index, and how many profiles it lists), `signed-in` (with `method=quick-connect` for a Quick Connect sign-in), `quick-connect-started`, `scrobbler-linked`, `scrobbler-unlinked`, `integration-linked`, `integration-unlinked`, `cover-cache-cleared`, `cover-cache-swept`, `cover-fill-kept` (who has the fill repeated daily, or `nobody`), `cover-fill-started`, `cover-fill-finished` (with the `state` it ended in, and how many covers it stored and failed), `history-imported` (with how many songs the music server had played and how many plays were added; with `from=scrobbles`, how many plays the Navidrome plugin sent) |
-| `debug` | `request` (one per request, with its path, status and duration), `upstream` (one per music-server call, with its time), `cover-hit`, `cover-miss`, `cover-stored`, `unauthenticated`, `plugin-plays` (how many plays the Navidrome plugin sent in a request and how many went into a history), `plugin-play-dropped` (with `why`: the account's credential was refused, or it cannot read the song) |
+| `warn` | `request-slow`, `radio-failed` (with the station's id and the `kind`: refused, unreachable or not_audio), `log-file-failed`, `cross-origin-blocked`, `plugin-refused` (a request to the Navidrome plugin's route without its token), `mcp-refused` (a request to `/api/mcp` without a live token), `mcp-switched` (an administrator turned AI assistants on or off under Settings, with who and `on`), `sign-in-rejected`, `sign-in-throttled`, `quick-connect-throttled`, `quick-connect-failed`, `sessions-destroyed`, `upstream-timeout` (with the `phase` when it was the body), `upstream-oversized`, `upstream-unreachable`, `database-connection-lost`, `section-failed`, `cover-write-failed`, `cover-fill-failed`, `integration-failed` (with the `kind`, discord or listenbrainz, the status, and whether it was unlinked), `history-write-failed`, `history-import-failed`, `transcode-read-failed`, `autoeq-failed` (with `what`: the index or a profile), `autoeq-store-failed`, `scrobbler-failed` (with the `step`: status, a link, an unlink, or a refused Last.fm return) |
+| `info` | `started`, `mcp-token-made` (with `writes`), `mcp-token-withdrawn` (with how many), `autoeq-index` (the status, 304 for an unchanged index, and how many profiles it lists), `signed-in` (with `method=quick-connect` for a Quick Connect sign-in), `quick-connect-started`, `scrobbler-linked`, `scrobbler-unlinked`, `integration-linked`, `integration-unlinked`, `cover-cache-cleared`, `cover-cache-swept`, `cover-fill-kept` (who has the fill repeated daily, or `nobody`), `cover-fill-started`, `cover-fill-finished` (with the `state` it ended in, and how many covers it stored and failed), `history-imported` (with how many songs the music server had played and how many plays were added; with `from=scrobbles`, how many plays the Navidrome plugin sent) |
+| `debug` | `request` (one per request, with its path, status and duration), `mcp-call` (one per tool an AI assistant calls, with the tool, its time and any error), `upstream` (one per music-server call, with its time), `cover-hit`, `cover-miss`, `cover-stored`, `unauthenticated`, `plugin-plays` (how many plays the Navidrome plugin sent in a request and how many went into a history), `plugin-play-dropped` (with `why`: the account's credential was refused, or it cannot read the song) |
 
 ### Working out why something is slow
 
