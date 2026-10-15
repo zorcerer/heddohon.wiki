@@ -98,9 +98,11 @@ faded in over the last third of its height, so the picture is whole, then seen
 through the holes, then gone. Plain is the fade alone, and Scanlines is a line
 of the pane's colour at 62 percent on every third row of the whole picture.
 
-**The command line.** `:`, `;` or Ctrl+K (⌘K) opens a line in place of the
-path along the top of the page: `play kind of blue`, `queue artist:miles`,
-`seek 1:30`, `cd albums`, `theme paper`, `help`. It suggests as it is typed.
+**The command line.** Cmd+K or Ctrl+K anywhere (or `:` and `;`) opens a line
+in place of the path along the top of the page, to play anything from the
+keyboard: `play kind of blue` starts the best match, and `queue artist:miles`,
+`mix`, `seek 1:30`, `cd albums`, `theme paper` and `help` work the same way.
+Albums, artists and songs are suggested as it is typed.
 The button at the right of the path reads `: command` with the shortcut, and
 until the line has been opened once in a browser it is drawn in the accent and
 pulses three times, so the line can be found without reading about it.
