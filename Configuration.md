@@ -3,6 +3,18 @@
 ### Docker Compose
 
 ```bash
+docker compose up -d
+docker compose logs heddohon
+```
+
+From 0.7.0 nothing has to be filled in first. The log shows a setup code; open
+<http://localhost:3000>, enter it, and give the address of your music server.
+See [Without a .env: the first-run setup](#without-a-env-the-first-run-setup).
+Then sign in with your Navidrome or Jellyfin account.
+
+To configure it by environment variables instead, and never see the setup page:
+
+```bash
 cp .env.example .env
 # Put a real secret in it:
 echo "HEDDOHON_SECRET=$(openssl rand -base64 48)" >> .env
@@ -12,9 +24,6 @@ echo "HEDDOHON_SECRET=$(openssl rand -base64 48)" >> .env
 
 docker compose up -d
 ```
-
-Then open <http://localhost:3000> and sign in with your Navidrome or Jellyfin
-account.
 
 ### Docker
 
@@ -40,37 +49,26 @@ The template behind the listing is in this repository at
 `ca_profile.xml`. Both point at raw URLs on this repository, which have to
 resolve without a login for CA to render the icon and the readme.
 
-Four settings are worth getting right before the first start:
-`HEDDOHON_SECRET`; at least one music-server URL (resolved by the container,
-so a LAN address is the right answer); `ORIGIN`, which the form calls Public
-URL; and, over plain http, `HEDDOHON_COOKIE_SECURE=false` (Secure cookie, under
-Advanced), or the sign-in does not stick.
+From 0.7.0 the template requires only the port and the appdata path. Left
+empty, the secret, the music server and the public address are asked for by
+the [first-run setup](#without-a-env-the-first-run-setup): open the WebUI and
+enter the code from the container's log. Set them in the form instead to skip
+the setup.
 
-`ORIGIN` is the address Heddohon is opened at, exactly as the browser shows
-it: `http://192.168.1.10:3000` on the LAN, or `https://music.example.com`
-behind a reverse proxy. It is needed in both cases. Without it the server
-takes every request for https, and a sign-in from any other address is
-refused with a 403.
+`ORIGIN`, which the form calls Public URL, is the address Heddohon is opened
+at, exactly as the browser shows it: `http://192.168.1.10:3000` on the LAN, or
+`https://music.example.com` behind a reverse proxy. Left empty, the setup
+saves the address it was opened at, and an administrator can add or change
+addresses under Settings, Storage, This server. On a saved `http://` address on
+the local network the sign-in cookie is sent without `Secure`, so
+`HEDDOHON_COOKIE_SECURE` need not be set.
 
-The image runs as the unprivileged `node` user, UID 1000, while Unraid's appdata
-is owned by nobody:users, 99:100. The template runs the container as 99:100 for
-that reason. Remove `--user 99:100` from Extra Parameters to keep the image's own
-user, and `chown -R 1000:1000 /mnt/user/appdata/heddohon` before starting it.
-
-Create the appdata directory before the first start, owned by whichever user the
-container runs as:
-
-```sh
-mkdir -p /mnt/user/appdata/heddohon
-chown -R 99:100 /mnt/user/appdata/heddohon
-```
-
-If the path does not exist when the container starts, Docker creates it itself,
-owned by `root`, and an unprivileged container cannot then write to it. Heddohon
-checks this at startup and refuses to serve rather than failing on the first
-request that needs the database; `/healthz` reports `misconfigured` and the
-container's health check goes red, and the log line names the directory and the
-UID that cannot write to it.
+The template sets `PUID=99` and `PGID=100`, the owner of Unraid's appdata. The
+image's entrypoint gives `/data` to that user as the container starts and runs
+the server as it, so the appdata folder needs no `chown`, including one Docker
+created as `root`. A container made from the template before 0.7.0 has
+`--user 99:100` under Extra Parameters and keeps it; that still works, and the
+folder then has to belong to 99:100.
 
 ### Behind a reverse proxy
 
@@ -109,16 +107,38 @@ npm run build && npm start   # production
 
 ---
 
+## Without a .env: the first-run setup
+
+From 0.7.0, a Heddohon started without `HEDDOHON_SECRET` or without a music
+server's address prints a setup code to its log and serves a setup page in
+place of every other page. The page takes the code, the address and name of a
+Navidrome, Subsonic or Jellyfin server (with a button that checks whether one
+answers there), the address Heddohon is opened at, the size of the cover
+cache, the default theme and three switches, and makes the secret.
+
+What it saves is `setup.json` in the data directory, readable by the server's
+user alone. A variable in the environment takes precedence over a saved value.
+The last step shows the secret once, with the line to set it as
+`HEDDOHON_SECRET`, and can then take it out of `setup.json`; the server keeps
+it in memory until it restarts. While the secret is in the data directory,
+keeping that directory private is the operator's responsibility: for
+Navidrome and Subsonic the key opens each account's password, and for Jellyfin
+an access token. [SECURITY.md](https://github.com/zorcerer/heddohon/blob/main/SECURITY.md#first-run-setup)
+has the details. `HEDDOHON_SETUP=false` switches the page off, and `/healthz`
+answers 200 with `"status": "setup"` while the setup waits.
+
 ## Environment variables
 
 | Variable | Required | Default | Meaning |
 | --- | --- | --- | --- |
-| `HEDDOHON_SECRET` | **yes** | none | Encrypts stored credentials and derives session keys. Minimum 32 characters. |
-| `HEDDOHON_SUBSONIC_URL` | one of | none | Navidrome / Subsonic base URL. `HEDDOHON_NAVIDROME_URL` is accepted as an alias. |
-| `HEDDOHON_JELLYFIN_URL` | one of | none | Jellyfin base URL. |
+| `HEDDOHON_SECRET` | **yes**, or the first-run setup | none | Encrypts stored credentials and derives session keys. Minimum 32 characters. |
+| `HEDDOHON_SUBSONIC_URL` | one of, or the first-run setup | none | Navidrome / Subsonic base URL. `HEDDOHON_NAVIDROME_URL` is accepted as an alias. |
+| `HEDDOHON_JELLYFIN_URL` | one of, or the first-run setup | none | Jellyfin base URL. |
 | `HEDDOHON_SUBSONIC_LABEL` | no | `Navidrome` | Name shown on the sign-in screen. |
 | `HEDDOHON_JELLYFIN_LABEL` | no | `Jellyfin` | Name shown on the sign-in screen. |
 | `HEDDOHON_SESSION_HOURS` | no | `720` | How long a sign-in lasts, in hours, from 1 upwards. The default is 30 days. It is fixed at sign-in and not extended by activity. Browsers keep a cookie for at most 400 days, so a longer lifetime still ends there. |
+| `PUID` | no | the owner of `/data`, or 1000 | From 0.7.0. The user the server runs as in the image. Its entrypoint gives the data directory to that user as the container starts, then drops to it. 99 on Unraid. Not read where the container is started with `--user`. |
+| `PGID` | no | the group of `/data`, or 1000 | From 0.7.0. The group, likewise. 100 on Unraid. |
 | `HEDDOHON_DATA_DIR` | no | `/data` | Where the cover cache lives, and the SQLite database unless `HEDDOHON_DATABASE_URL` is set. |
 | `HEDDOHON_DATABASE_URL` | no | none | A PostgreSQL server to keep the database on, as `postgres://host:5432/database`. Unset, the database is SQLite in the data directory. See [PostgreSQL](#postgresql). |
 | `HEDDOHON_DATABASE_USER` | no | from the URL | PostgreSQL user, so it need not be in the URL. |
@@ -128,7 +148,7 @@ npm run build && npm start   # production
 | `HEDDOHON_DATABASE_IMPORT` | no | `true` | Copy an existing SQLite database into an empty PostgreSQL one on first start. |
 | `HEDDOHON_COOKIE_SECURE` | no | `auto` | `auto` sets Secure when the request arrives over https, when `NODE_ENV=production`, or when the host is not loopback. The Docker image sets `NODE_ENV=production`, so there `auto` is always Secure and a deployment reached over plain http needs `false`. The cookie is named `__Host-heddohon_session` wherever it is Secure. |
 | `HEDDOHON_UPSTREAM_TIMEOUT_MS` | no | `20000` | Give-up time for music-server calls: the wait for headers, then again for a JSON body. A stream has no limit once its headers arrive. |
-| `HEDDOHON_COVER_CACHE_MB` | no | `512` | Disk budget for cached cover art, in megabytes. `0` switches the cache off. |
+| `HEDDOHON_COVER_CACHE_MB` | no | `512` | Disk budget for cached cover art, in megabytes. `0` switches the cache off. From 0.7.0, left out, it is asked for by the first-run setup and can be changed by an administrator under Settings, Storage. |
 | `HEDDOHON_SHARING` | no | `true` | Song links. `false` hides the share buttons, refuses new links, and stops existing links from opening. Read at startup, so a change takes a restart. Links are kept, and open again if it is set back to `true`. |
 | `HEDDOHON_DOWNLOADS` | no | `true` | The "Download original" link in the player's track details, and the route behind it. `false` removes both. Signed-in browsers are sent the same files to play them, so this is not copy protection. |
 | `HEDDOHON_REMOTE_CONTROL` | no | `true` | The player's Devices button, which pauses, skips, seeks and moves the queue between browsers signed in to the same account, and the routes behind it (`/api/remote`). Each browser with the player open holds `/api/remote/events` open as a server-sent events stream; a reverse proxy must not buffer it (nginx: `proxy_buffering off`, or the `X-Accel-Buffering: no` header Heddohon sends). The browsers are known to one process, so set `false` when running more than one behind a load balancer. Listening together uses the same in-memory registry, and is off when this is `false`. From 0.6.0 an account on the host's music server can join a listen-together session as a member and add tracks to the host's queue. |
@@ -142,6 +162,8 @@ npm run build && npm start   # production
 | `HEDDOHON_LISTENBRAINZ` | no | `false` | From 0.6.0. Lets each account paste a ListenBrainz user token of its own under Settings, Account, on Jellyfin or Navidrome. The server then sends ListenBrainz what is playing at the start of a track and a listen when the play counts. The token is kept encrypted and is not shown again. An account on a Navidrome that links ListenBrainz itself is offered that one setting, under Scrobbling, and not this one. |
 | `HEDDOHON_LISTENBRAINZ_URL` | no | `https://api.listenbrainz.org` | The ListenBrainz API to send to, for a server of your own. Only read when the above is `true`. |
 | `HEDDOHON_FOLDERS` | no | `true` | The Folders page, which browses the library as it is laid out on disk, and playing a folder. `false` removes the page, its links and the route behind it, for a library whose folder names are not for its listeners. |
+| `HEDDOHON_DEFAULT_THEME` | no | `terminal` | From 0.7.0. The theme an account starts in, and the one the sign-in page and shared links are drawn in: `terminal`, `liquid`, `paper` or `phosphor`. Each account can change its own under Settings, Appearance. An account whose settings were saved before 0.7.0 with Liquid as its theme is moved to this theme once, at its first page after the update; set `liquid` to leave every account where it is. |
+| `HEDDOHON_SETUP` | no | `true` | From 0.7.0. `false` switches the [first-run setup](#without-a-env-the-first-run-setup) off: a start without the secret or a music server is then a configuration error, as before 0.7.0. |
 | `HEDDOHON_RADIO` | no | `true` | The Radio page, for the internet radio stations Navidrome lists (Jellyfin has none). A station is played through this server, which fetches its stream when a listener plays it. `false` removes the page and the route. |
 | `HEDDOHON_RADIO_PRIVATE` | no | `false` | Allows a station on a private, loopback or link-local address, for a stream served on your own network. Off, such a station is refused. A station on the internet still cannot redirect the server to a private address: only a hop that was itself on one may lead to another. |
 | `HEDDOHON_NAVIDROME_PLUGIN_TOKEN` | no | none | From 0.6.1. Set, it turns on `/api/plugin/navidrome`, which the Heddohon plugin for Navidrome posts to: the plays made in other apps go into each account's listening history, and "Import play history" brings in every play Navidrome kept. At least 32 characters, and not the value of `HEDDOHON_SECRET`: `openssl rand -hex 32`. The plugin's settings in Navidrome take the same value. Unset, the route answers 404. See [The Navidrome plugin](#the-navidrome-plugin). |
@@ -153,7 +175,7 @@ npm run build && npm start   # production
 | `HEDDOHON_LOG_KEEP_DAYS` | no | `7` | How many days of log files are kept in `HEDDOHON_DATA_DIR/logs`. One file a day; older ones are deleted when the server starts and when the date changes. `0` writes no files. |
 | `HEDDOHON_APP_NAME` | no | `Heddohon` | Branding on the sign-in screen and sidebar. |
 | `HEDDOHON_LOGIN_HINT` | no | none | Optional line of text on the sign-in screen. |
-| `ORIGIN` | **yes** | none | The address Heddohon is opened at, with its scheme and port: `http://192.168.1.10:3000` on a LAN, `https://music.example.com` behind a proxy. A write whose `Origin` is anything else is refused, sign-in included. Unset, the server takes the request's `Host` header and https for its own address, which is right only behind an https proxy that passes `Host` on. Over plain http every sign-in is then refused with a 403. |
+| `ORIGIN` | no, from 0.7.0 | none | The address Heddohon is opened at, with its scheme and port: `http://192.168.1.10:3000` on a LAN, `https://music.example.com` behind a proxy. A write whose `Origin` is anything else is refused, sign-in included. From 0.7.0, left out, the address is asked for by the first-run setup and an administrator can add or change addresses under Settings, Storage, This server; on a saved `http://` address on the local network the sign-in cookie is sent without `Secure`. With neither, the server takes the request's `Host` header and https for its own address, which is right only behind an https proxy that passes `Host` on; over plain http every sign-in is then refused with a 403. |
 | `PORT` / `HOST` | no | `3000` / `0.0.0.0` | Listen address. |
 
 `GET /healthz` reports configuration validity without revealing the upstream

@@ -8,6 +8,8 @@ the conclusions are not obvious from the result.
 theme (Liquid), with no hue of its own beyond a fraction of a degree of cool
 cast to stop large surfaces reading as dead grey. The light theme (Paper) is
 the exception: parchment and ink, with a warm cast of its own; see below.
+This describes Liquid and Paper; Terminal and Phosphor, opaque and without
+the tint, are described under their own headings below.
 
 That is the whole idea, and it follows from the material: glass has no colour;
 what you see through it does. Every hue in the interface comes from the artwork
@@ -55,6 +57,133 @@ concentric; `22 / 16 / 12 / 9px`. The exceptions are the two actions beside the
 now-playing title, favourite and add-to-playlist, which are full circles: the
 only round things in the chrome, which is what separates them from the transport
 row below without needing colour to do the job.
+
+### Terminal
+
+Terminal is one of four themes and, from 0.7.0, the one an account starts in. It
+is flat panes on hairlines over a ground of `#08090a`, set in JetBrains Mono,
+with a dot grid behind the page. Liquid, Paper and Phosphor are offered
+beside it under Settings.
+
+**It has no glass.** Every pane is opaque (`#0d0e10`, one step above the
+ground) and blurs nothing. A pane is told from the page by a 1px hairline and
+that one step, and nothing casts a shadow. The rules elsewhere on this page
+about animating around `backdrop-filter` guard Liquid and Paper: in Terminal a
+pane can be faded, scaled or moved like any other element.
+
+**The artwork shows where it is drawn, and in the accent.** The room is not lit:
+there are no pools of the cover's colour, no wash on the rail and the player,
+and the canvas (the phone's bars) stays the ground. The accent is the cover's
+hue by the same formula and limits as Liquid's, or one of six fixed colours
+(green, amber, cyan, violet, rose, white) chosen in Settings. A fixed accent is
+what the note above says Liquid cannot have: there it would compete with the
+tint on every page. Terminal has no tint to compete with. The six are a list
+and not a colour picker, since each is written into the HTML by name and each
+was checked under the dark label (the lowest is rose at 9.9:1).
+
+**The dot grid** is a 1px dot every 14px, in the text colour at 7, 12 or 20
+percent, or not drawn. It is on the room and on the rail and the player, so it
+reads as one field behind all three columns.
+
+**The player's artwork** meets the panel under it in one of four ways, chosen
+under Settings as Player artwork. Duotone, the default from 0.7.0, draws the
+picture in grey multiplied by the colour of that cover, so its lights are the
+cover's colour and its darks stay black. It is the cover's colour and not the
+accent: under a fixed accent every album would otherwise be drawn in one
+colour. The tint the room takes from a cover is held to 18 to 38 percent
+saturation; for this it is spread over 40 to 75. Dots dissolves the picture
+into the dot grid: where Liquid fades the picture into the glass, Terminal
+covers its lower part with a sheet of the pane's colour with a hole every 7px,
+faded in over the last third of its height, so the picture is whole, then seen
+through the holes, then gone. Plain is the fade alone, and Scanlines is a line
+of the pane's colour at 62 percent on every third row of the whole picture.
+
+**The command line.** `:`, `;` or Ctrl+K (⌘K) opens a line in place of the
+path along the top of the page: `play kind of blue`, `queue artist:miles`,
+`seek 1:30`, `cd albums`, `theme paper`, `help`. It suggests as it is typed.
+The button at the right of the path reads `: command` with the shortcut, and
+until the line has been opened once in a browser it is drawn in the accent and
+pulses three times, so the line can be found without reading about it.
+
+**Colour schemes.** The grounds and the text are Terminal's own or those of
+nine editor themes: Nord, Dracula, Gruvbox, Catppuccin (Mocha), Tokyo Night,
+Solarized (dark), One Dark, Monokai and Everforest. A scheme sets the ground,
+the pane (a third of the way to the scheme's next step up), the text tones,
+the edges and what each of the six fixed accents is, from the scheme's
+published colours. The muted and faint tones are the text tone taken toward
+the pane until they hold 5.2:1 or more and 4.6:1. An accent that held under
+5:1 beneath the dark label on a filled key is lightened until it does (Nord's
+red, Solarized's violet and magenta, Monokai's pink among them). The accent
+from the artwork is the same formula in every scheme. All are dark; a light
+scheme would need Paper's rules for ink on a light ground, which Terminal
+does not have.
+
+**One radius.** 6px for panes, cards and covers, 4px inside them, and no pills
+or circles in the chrome. The two actions beside the now-playing title are
+square keys there.
+
+**The face.** JetBrains Mono, which the app already carried for figures, under
+a second name at 92 percent of its size (`size-adjust`). A mono face is about a
+fifth wider than Manrope at the same size, and every size in the interface is a
+rem figure chosen for Manrope; scaling inside the face keeps those figures. It
+stands where Manrope is the font chosen. Any other choice of font is kept.
+
+**What a control looks like.** A button is its label between brackets, in lower
+case, with no face and no edge; the one primary button on a page is a filled
+key in the accent. A button that is a glyph alone has no brackets. The playing
+track is an inverted row: the accent as its ground and every tone in it dark.
+The seek bar and the volume are rows of 6px segments. The transport is one row
+of five keys that share their edges.
+
+**A state is a colour.** Liquid shows the open tab, the destination in the rail
+and the playing row in the queue by lighting the text. Terminal has no glow, so
+each of those takes the accent.
+
+**The path.** A line along the top of the page says where it is, as a path
+under the library (`~/albums/kind-of-blue`), and whose library it is
+(`miles@navidrome`). The id in the address is the music server's and is not
+shown; the last part is the name of the album, artist, playlist, genre or
+folder. It is not shown on a phone.
+
+**The menu on a right click.** A song and an album each open a menu at the
+pointer with what their buttons do, and two things the buttons do not: play
+next, and go to the album or the artist. It is a second way and not the only
+one: every action in it is also a button on the row or on the album's page,
+since a phone has no right click and iOS sends no event for a long press.
+Shift with the click leaves the browser's own menu, for opening a link in a
+new tab. It applies to every theme.
+
+**Motion.** Hover answers in 90ms and changes the colour of the text alone:
+with no glow to fade up, a 220ms change of colour reads as lag. Nothing
+overshoots (`--ease-spring` is the settling curve in this theme). The rail's
+marker is a block the size of its target that slides to it in 340ms. A new
+track's title resolves out of other glyphs from its first letter to its last
+in 340ms, in the mono face only, since in a proportional one every frame is a
+different width. The rows of a list arrive 16ms apart with a 4px rise. The
+now-playing bars move in three steps. Reduced motion stops all of it.
+
+
+### Phosphor
+
+Phosphor, from 0.7.0, is after the vacuum fluorescent displays of Japanese car
+and hi-fi units of the late 1980s. The layout is the one the other themes
+share. Panes are opaque dark metal (`#131416` on a ground of `#0a0b0c`) with a
+lit top edge, two panes meet at a seam darker than both in place of a
+hairline, and buttons are drawn as rubber keys. The text is set in Barlow.
+
+**The readouts are lit.** The figures, the path along the top and the player's
+title and times are set in DotGothic16, a dot-matrix face, in the accent, and
+glow as a phosphor does. Only its Latin subsets are carried: the Japanese
+subset is about 120 files, which every image would carry, and a title in
+another script falls back to Barlow. A second colour, the amber of an
+indicator lamp, is the indicators' and the artist's in the player, as the
+orange segments of such a display are.
+
+**The accent is the artwork's hue** at a phosphor's saturation and 78 percent
+lightness. Light at any hue, so the dark label on it and the accent as text on
+a pane both hold 4.5:1 whatever the cover. It has no glass: every glass token
+is set to an opaque pane, as Terminal's are, and a state Liquid shows with a
+glow is lit in the accent here.
 
 ### Floating panels
 
