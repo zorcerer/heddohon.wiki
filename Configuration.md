@@ -105,6 +105,21 @@ npm run dev     # development
 npm run build && npm start   # production
 ```
 
+On Node 22 or later.
+
+### Images and tags
+
+`ghcr.io/zorcerer/heddohon` and `zorcererd/heddohon`, for `linux/amd64` and
+`linux/arm64` (a Raspberry Pi 4 or 5 on a 64-bit OS, an ARM NAS, an Ampere
+server); 32-bit ARM is not built. `latest` is the newest release. `dev` is
+built once a day from the `dev` branch when it has changed and passed the test
+suites; it can break, and a database it has migrated may not open in the
+release before it.
+
+The data directory is given to the user the server runs as when the container
+starts (`PUID` and `PGID`, or its owner), so a folder Docker created needs no
+`chown`.
+
 ---
 
 ## Without a .env: the first-run setup
