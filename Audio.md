@@ -97,6 +97,21 @@ Equaliser, routes both audio elements through a Web Audio graph:
 The switch and the bands are kept in the browser (`localStorage`), not on the
 account: an equaliser is set for the headphones or speakers of one device.
 
+### Visualiser
+
+With audio processing on, **Visualiser** under the same heading draws a
+spectrum of what is playing, from 40 Hz to 16 kHz on a log scale, at the foot of
+the artwork in the player and along the foot of the living-room screen
+(`/screen`). It reads an analyser on the graph after the bands and before the
+volume, so it follows the equaliser and not the volume, and it adds nothing to
+what is heard. Each theme draws it its own way: Terminal in block characters,
+Phosphor as the segments of a dot-matrix display with peaks that hold, Liquid
+as bars and Paper as a line. Off by default and kept in the browser with the
+rest. It is not drawn while the system asks for reduced motion, and draws only
+while it is on screen, the page is in front and something plays. With audio
+processing off there is no graph to read, so it does not appear: a graph of its
+own would resample the tracks as the equaliser's does.
+
 What changes with it on:
 
 - **The rate.** The graph runs at the output device's rate, the rate the
