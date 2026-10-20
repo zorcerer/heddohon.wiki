@@ -176,6 +176,30 @@ Renaming on Jellyfin uses `POST /Playlists/{id}`, which needs a reasonably curre
 server (10.9 or newer). Older versions will report the rename as failed while the
 rest of the editing still works.
 
+### Smart playlists (on `dev`, not yet released)
+
+On Navidrome, the Playlists page makes a smart playlist, and a smart
+playlist's page changes its rules: all or any of up to 20 rules on 12 fields
+(title, artist, album, album artist, genre, year, rating, play count, length,
+favourite, last played, date added), then a sort, an order and a limit.
+Navidrome keeps the rules and fills the playlist itself, so it plays the same
+in every Subsonic app. Heddohon writes them through `/api/playlist`, the API
+of Navidrome's own web interface, and stores nothing.
+
+- Rules made in Navidrome or in an `.nsp` file that use more than this (groups
+  inside groups, tags, other playlists, a limit in percent) are shown and left
+  alone. Rules an `.nsp` file defines are not changed here: Navidrome imports
+  the file over a change at its next scan.
+- Navidrome marks a smart playlist, and one kept in step with an M3U file,
+  `readonly`, and refuses any change to its songs. `Playlist.tracksEditable`
+  says so, and the page and the add-to-playlist picker follow it.
+- Play counts, ratings and favourites are each user's. Navidrome fills a
+  smart playlist only when its owner reads it (0.64.2), so another account
+  sees a public one as it was filled for the owner then, and an empty one
+  if the owner never opened it.
+- Jellyfin has no smart playlists, and a Subsonic server other than Navidrome
+  has no API for them; neither is offered the button.
+
 ---
 
 ## Jellyfin's artist list
