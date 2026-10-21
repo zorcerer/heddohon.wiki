@@ -330,6 +330,70 @@ switch is off once the account signs in with the new password: it is switched
 on again by whoever holds the account then. The account it runs as can switch
 it off whether or not it is still an administrator.
 
+## Colour schemes from files
+
+Terminal comes with ten colour schemes. An administrator can add more without
+touching the code: a JSON file in `$HEDDOHON_DATA_DIR/themes/` is offered under
+Settings → Appearance → Colour scheme, and on the command line as
+`scheme <name>`, for every account. The file's name, less `.json`, is the
+scheme's name there: lower-case letters, digits and hyphens, up to 40, and not
+one of the built-in ten.
+
+```json
+{
+  "heddohon": 1,
+  "name": "Rosé Pine",
+  "ground": "#191724",
+  "raised": "#26233a",
+  "foreground": "#e0def4",
+  "accents": {
+    "green": "#9ccfd8",
+    "amber": "#f6c177",
+    "cyan": "#9ccfd8",
+    "violet": "#c4a7e7",
+    "rose": "#ebbcba",
+    "white": "#e0def4"
+  },
+  "positive": "#9ccfd8",
+  "danger": "#eb6f92"
+}
+```
+
+`heddohon` is the version of the format, `1`. `name` is shown in Settings. Every
+colour is written `#rrggbb`. The first five keys are needed:
+
+| Key | What it is |
+| --- | --- |
+| `ground` | The page behind everything. It has to be dark: Terminal is drawn light on dark. |
+| `raised` | One step up from the ground: hairlines, and raised controls. The panes are a third of the way from the ground to it. |
+| `foreground` | The brightest text: titles and what is selected. It has to hold 7:1 on the pane. |
+| `text` | Body text. Made from `foreground` if left out. |
+| `accents` | The colours offered under Accent: `green`, `amber`, `cyan`, `violet`, `rose` and `white`. Any left out take a stock colour. |
+| `positive`, `danger` | Success and errors. |
+| `sunken`, `hover`, `active` | The ground's step down, and a control under the pointer and pressed. Made from the others if left out. |
+
+The rest are made the way the built-in schemes were: the muted and faint text
+are taken toward the pane until they hold at least 5.3:1 and 4.6:1, an accent
+is lightened until it holds 5:1 under the dark label of a filled button, and
+`positive` and `danger` until they hold 4.5:1 on the pane. A scheme given
+Nord's published colours comes out within a step of the built-in Nord.
+
+Files are read as the server starts, so restart it after adding or changing
+one. A file that cannot be used is left out and named in the log at `warn`,
+with the reason:
+
+```
+2026-10-21T12:00:00.000Z warn  scheme-refused file=pale.json detail="\"ground\" is too light: Terminal is drawn light on dark"
+```
+
+An account on a scheme whose file is taken away goes back to Terminal's own.
+
+A file is colours and nothing else, so it cannot load an address or change the
+page beyond its colours: the stylesheet is written by Heddohon from the checked
+values. This is the first part of a theme engine
+([#182](https://github.com/zorcerer/heddohon/issues/182)); themes that change
+the other three themes, or more than colour, are not covered yet.
+
 ## Discord and ListenBrainz
 
 From 0.6.0. Both are off until the operator
