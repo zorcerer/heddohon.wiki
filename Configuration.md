@@ -1,3 +1,8 @@
+| `HEDDOHON_OIDC_ISSUER` | no | none | The issuer address of an OpenID Connect provider (Authelia, Authentik, Keycloak, Pocket ID), as its discovery document gives it. Set, the sign-in page offers to sign in through it, and each account links its identity under Settings, Security. See [Single sign-on (OpenID Connect)](#single-sign-on-openid-connect). From 0.8.0. |
+| `HEDDOHON_OIDC_CLIENT_ID` | with an issuer | none | The client id the provider gave Heddohon. |
+| `HEDDOHON_OIDC_CLIENT_SECRET` | no | none | The client secret the provider gave Heddohon. Unset for a public client, which proves itself with PKCE alone. |
+| `HEDDOHON_OIDC_CLIENT_SECRET_FILE` | no | none | A file holding the client secret, read in place of the variable above (a Docker secret). |
+| `HEDDOHON_OIDC_LABEL` | no | `single sign-on` | The provider's name on the sign-in page's button, "Sign in with" the label. |
 ## Running it
 
 ### Docker Compose
@@ -168,15 +173,15 @@ answers 200 with `"status": "setup"` while the setup waits.
 | `HEDDOHON_DOWNLOADS` | no | `true` | The "Download original" link in the player's track details, and the route behind it. `false` removes both. Signed-in browsers are sent the same files to play them, so this is not copy protection. |
 | `HEDDOHON_REMOTE_CONTROL` | no | `true` | The player's Devices button, which pauses, skips, seeks and moves the queue between browsers signed in to the same account, and the routes behind it (`/api/remote`). Each browser with the player open holds `/api/remote/events` open as a server-sent events stream; a reverse proxy must not buffer it (nginx: `proxy_buffering off`, or the `X-Accel-Buffering: no` header Heddohon sends). The browsers are known to one process, so set `false` when running more than one behind a load balancer. Listening together uses the same in-memory registry, and is off when this is `false`. From 0.6.0 an account on the host's music server can join a listen-together session as a member and add tracks to the host's queue. |
 | `HEDDOHON_LISTENERS` | no | `true` | From 0.6.0. Listening now: accounts signed in to this Heddohon can see what each other is playing. An account is shown only after it turns on "Show others what I play" under Settings, Account, where it also sets a display name of up to 32 characters and a picture; an account that is not shown still sees the others. While an account that is shown plays, every other signed-in account is sent its name, its picture and the track, and nothing of it is stored: a pause, a closed browser and signing out take it out of the list. `false` removes the pill, the popup, the section in Settings and the routes under `/api/profile`. It is sent down the remote control's event stream, so it is off when `HEDDOHON_REMOTE_CONTROL` is `false`. |
-| `HEDDOHON_LYRICS_LRCLIB` | no | `false` | Also switched by the first-run setup and by an administrator under Settings, Features (not yet released; on `dev` since 2026-10-19), which save it to `setup.json`; set here, it locks that switch. Lyrics from LRCLIB for tracks the music server has no synced lyrics for. When `true`, the server sends the artist, title, album and length of each such track to LRCLIB when its lyrics are opened. |
+| `HEDDOHON_LYRICS_LRCLIB` | no | `false` | Also switched by the first-run setup and by an administrator under Settings, Features (from 0.8.0), which save it to `setup.json`; set here, it locks that switch. Lyrics from LRCLIB for tracks the music server has no synced lyrics for. When `true`, the server sends the artist, title, album and length of each such track to LRCLIB when its lyrics are opened. |
 | `HEDDOHON_LYRICS_LRCLIB_URL` | no | `https://lrclib.net` | Base URL of the LRCLIB instance to ask, for a self-hosted copy. Only read when the above is `true`. |
-| `HEDDOHON_AUTOEQ` | no | `false` | Also switched by the first-run setup and by an administrator under Settings, Features (not yet released; on `dev` since 2026-10-19), which save it to `setup.json`; set here, it locks that switch. Headphone corrections from the AutoEq database, searched by name under Settings, Playback, Equaliser. When `true`, the server fetches the index of profiles once a day, and the correction of each headphone chosen, from the URL below. That host learns this server's address and which headphones were chosen. Importing a ParametricEQ.txt works either way and contacts nothing. |
+| `HEDDOHON_AUTOEQ` | no | `false` | Also switched by the first-run setup and by an administrator under Settings, Features (from 0.8.0), which save it to `setup.json`; set here, it locks that switch. Headphone corrections from the AutoEq database, searched by name under Settings, Playback, Equaliser. When `true`, the server fetches the index of profiles once a day, and the correction of each headphone chosen, from the URL below. That host learns this server's address and which headphones were chosen. Importing a ParametricEQ.txt works either way and contacts nothing. |
 | `HEDDOHON_AUTOEQ_URL` | no | `https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results` | The `results` directory of AutoEq to read, for a mirror. Only read when the above is `true`. The index is kept in `HEDDOHON_DATA_DIR/autoeq-index.json`. |
-| `HEDDOHON_NEW_RELEASES` | no | `false` | Also switched by the first-run setup and by an administrator under Settings, Features (not yet released; on `dev` since 2026-10-19), which save it to `setup.json`; set here, it locks that switch. Not yet released; on `dev` since 2026-10-18. Also offered by the first-run setup, which saves it to `setup.json`; the environment takes precedence. Lets each account turn on a "New releases" shelf on its home page under Settings, Listening history: albums and EPs from the last year, and announced ones, by the 25 artists it played most in the last year, that the library does not have. For an account that turns it on, the server sends the names of those artists (or the MusicBrainz ids the music server keeps for them) to MusicBrainz, one request a second, and holds the answers for a day. The shelf is made as an account turns it on and shown at once after that; the answers and the shelves are kept in `new-releases.json` in the data directory. |
+| `HEDDOHON_NEW_RELEASES` | no | `false` | Also switched by the first-run setup and by an administrator under Settings, Features (from 0.8.0), which save it to `setup.json`; set here, it locks that switch. From 0.8.0. Also offered by the first-run setup, which saves it to `setup.json`; the environment takes precedence. Lets each account turn on a "New releases" shelf on its home page under Settings, Listening history: albums and EPs from the last year, and announced ones, by the 25 artists it played most in the last year, that the library does not have. For an account that turns it on, the server sends the names of those artists (or the MusicBrainz ids the music server keeps for them) to MusicBrainz, one request a second, and holds the answers for a day. The shelf is made as an account turns it on and shown at once after that; the answers and the shelves are kept in `new-releases.json` in the data directory. |
 | `HEDDOHON_MUSICBRAINZ_URL` | no | `https://musicbrainz.org` | The MusicBrainz to ask, for a mirror. Only read when the above is `true`. |
-| `HEDDOHON_DISCORD` | no | `false` | Also switched by the first-run setup and by an administrator under Settings, Features (not yet released; on `dev` since 2026-10-19), which save it to `setup.json`; set here, it locks that switch. From 0.6.0. Lets an account paste a Discord webhook address under Settings, Account, and posts each track it plays past half its length, or four minutes, to that channel: the title, artist, album and cover, under the webhook's own name. The cover is uploaded with the post at 256px (JPEG, PNG, WebP or GIF, up to 1 MB). The account's user name is not posted. When `true`, the server sends those to Discord for each account that links a channel, at most 5 in a burst and then one every 20 seconds. Nothing is sent while the account has "Report playback" off. |
+| `HEDDOHON_DISCORD` | no | `false` | Also switched by the first-run setup and by an administrator under Settings, Features (from 0.8.0), which save it to `setup.json`; set here, it locks that switch. From 0.6.0. Lets an account paste a Discord webhook address under Settings, Account, and posts each track it plays past half its length, or four minutes, to that channel: the title, artist, album and cover, under the webhook's own name. The cover is uploaded with the post at 256px (JPEG, PNG, WebP or GIF, up to 1 MB). The account's user name is not posted. When `true`, the server sends those to Discord for each account that links a channel, at most 5 in a burst and then one every 20 seconds. Nothing is sent while the account has "Report playback" off. |
 | `HEDDOHON_DISCORD_URL` | no | `https://discord.com` | Where webhook requests are sent. Only read when the above is `true`. |
-| `HEDDOHON_LISTENBRAINZ` | no | `false` | Also switched by the first-run setup and by an administrator under Settings, Features (not yet released; on `dev` since 2026-10-19), which save it to `setup.json`; set here, it locks that switch. From 0.6.0. Lets each account paste a ListenBrainz user token of its own under Settings, Account, on Jellyfin or Navidrome. The server then sends ListenBrainz what is playing at the start of a track and a listen when the play counts. The token is kept encrypted and is not shown again. An account on a Navidrome that links ListenBrainz itself is offered that one setting, under Scrobbling, and not this one. |
+| `HEDDOHON_LISTENBRAINZ` | no | `false` | Also switched by the first-run setup and by an administrator under Settings, Features (from 0.8.0), which save it to `setup.json`; set here, it locks that switch. From 0.6.0. Lets each account paste a ListenBrainz user token of its own under Settings, Account, on Jellyfin or Navidrome. The server then sends ListenBrainz what is playing at the start of a track and a listen when the play counts. The token is kept encrypted and is not shown again. An account on a Navidrome that links ListenBrainz itself is offered that one setting, under Scrobbling, and not this one. |
 | `HEDDOHON_LISTENBRAINZ_URL` | no | `https://api.listenbrainz.org` | The ListenBrainz API to send to, for a server of your own. Only read when the above is `true`. |
 | `HEDDOHON_FOLDERS` | no | `true` | The Folders page, which browses the library as it is laid out on disk, and playing a folder. `false` removes the page, its links and the route behind it, for a library whose folder names are not for its listeners. |
 | `HEDDOHON_DEFAULT_THEME` | no | `terminal` | From 0.7.0. The theme an account starts in, and the one the sign-in page and shared links are drawn in: `terminal`, `liquid`, `paper` or `phosphor`. Each account can change its own under Settings, Appearance. An account whose settings were saved before 0.7.0 with Liquid as its theme is moved to this theme once, at its first page after the update; set `liquid` to leave every account where it is. |
@@ -185,8 +190,8 @@ answers 200 with `"status": "setup"` while the setup waits.
 | `HEDDOHON_RADIO_PRIVATE` | no | `false` | Allows a station on a private, loopback or link-local address, for a stream served on your own network. Off, such a station is refused. A station on the internet still cannot redirect the server to a private address: only a hop that was itself on one may lead to another. |
 | `HEDDOHON_NAVIDROME_PLUGIN_TOKEN` | no | none | From 0.6.1. Set, it turns on `/api/plugin/navidrome`, which the Heddohon plugin for Navidrome posts to: the plays made in other apps go into each account's listening history, and "Import play history" brings in every play Navidrome kept. At least 32 characters, and not the value of `HEDDOHON_SECRET`: `openssl rand -hex 32`. The plugin's settings in Navidrome take the same value. Unset, the route answers 404. See [The Navidrome plugin](#the-navidrome-plugin). |
 | `HEDDOHON_MCP` | no | `false` | Lets each account make a token under Settings, AI, for an AI assistant that speaks the Model Context Protocol, which then searches its library at `/api/mcp` and, if the token allows it, changes its playlists, favourites and ratings. Unset, the first-run setup and an administrator under Settings, AI, turn it on and off; set, it decides, and Settings does not offer the switch. See [AI assistants (MCP)](#ai-assistants-mcp). |
-| `HEDDOHON_REQUIRE_TWO_FACTOR` | no | `false` | Holds every account to a second factor at sign-in, an authenticator app or a passkey, set up under Settings, Security. An account without one reaches only that page until it has one, and its AI assistant tokens open nothing meanwhile. Unset, each account decides, and an administrator turns it on and off under Settings, Security; set, it decides, and Settings does not offer the switch. On `dev` only until the next release. |
-| `HEDDOHON_PROFILES` | no | `true` | Profile pages: People, each account's page with four albums it picks, and their public links. `false` switches them off, and every route of theirs answers as a page that does not exist; what was saved stays. Unset, an administrator switches them under Settings, Features; set, it decides, and Settings does not offer the switch. On `dev` only until the next release. |
+| `HEDDOHON_REQUIRE_TWO_FACTOR` | no | `false` | Holds every account to a second factor at sign-in, an authenticator app or a passkey, set up under Settings, Security. An account without one reaches only that page until it has one, and its AI assistant tokens open nothing meanwhile. Unset, each account decides, and an administrator turns it on and off under Settings, Security; set, it decides, and Settings does not offer the switch. From 0.8.0. |
+| `HEDDOHON_PROFILES` | no | `true` | Profile pages: People, each account's page with four albums it picks, and their public links. `false` switches them off, and every route of theirs answers as a page that does not exist; what was saved stays. Unset, an administrator switches them under Settings, Features; set, it decides, and Settings does not offer the switch. From 0.8.0. |
 | `HEDDOHON_ANDROID_FINGERPRINTS` | no | none | SHA-256 certificate fingerprints, comma-separated, of an Android app you built and signed yourself. The server already vouches for the released app (`/.well-known/assetlinks.json`), which is what lets it open without an address bar; this adds your own key beside it. |
 | `HEDDOHON_LOG_LEVEL` | no | `error` | `error`, `warn`, `info` or `debug`. |
 | `HEDDOHON_LOG_FORMAT` | no | `text` | `json` emits one object per line instead. |
@@ -218,6 +223,91 @@ deployment, and 20 per client address where addresses identify visitors (see
 pending request matches the code a user types, so the total bounds how many
 codes a mistyped entry could match. Password sign-in is counted separately and
 is not affected when the Quick Connect limit is reached.
+
+## Single sign-on (OpenID Connect)
+
+From 0.8.0. Heddohon signs in through an OpenID
+Connect provider (Authelia, Authentik, Keycloak, Pocket ID) for an account
+that has linked its identity there. It still needs the music server's
+credential, so the link is made once by a person signed in here with their
+music server password, and a sign-in through the provider then uses the
+credential stored at that account's last password sign-in.
+
+At the provider, register a client for Heddohon:
+
+| Setting | Value |
+| --- | --- |
+| Redirect URI | `https://music.example.com/login/oidc/callback`, on each address Heddohon is opened at |
+| Grant type | authorization code, with PKCE (S256) |
+| Scope | `openid` |
+| Client authentication | `client_secret_basic`, `client_secret_post`, or a public client without a secret |
+
+Then set `HEDDOHON_OIDC_ISSUER` to the issuer the provider names in its
+discovery document (Authentik's ends in a slash, `https://auth.example.com/application/o/heddohon/`;
+Keycloak's is `https://auth.example.com/realms/<realm>`), with
+`HEDDOHON_OIDC_CLIENT_ID`, `HEDDOHON_OIDC_CLIENT_SECRET` and, for the button,
+`HEDDOHON_OIDC_LABEL`. Heddohon reads
+`<issuer>/.well-known/openid-configuration` at the first sign-in and once an
+hour after.
+
+For example, with Pocket ID at `https://id.example.com`: under OIDC Clients,
+add a client named Heddohon with the callback URL
+`https://music.example.com/login/oidc/callback`, leave "Public client" off,
+and copy the client ID and secret it shows once. Then:
+
+```
+HEDDOHON_OIDC_ISSUER=https://id.example.com
+HEDDOHON_OIDC_CLIENT_ID=<the client ID>
+HEDDOHON_OIDC_CLIENT_SECRET=<the client secret>
+HEDDOHON_OIDC_LABEL=Pocket ID
+```
+
+Pocket ID asks for no consent to a name or an email address, since Heddohon
+asks for none (below).
+
+### How a sign-in through the provider works
+
+1. "Sign in with" the label sends the browser to the provider's
+   authorization endpoint with `scope=openid`, a random `state`, a random
+   `nonce`, and a PKCE challenge: the SHA-256 of a random verifier
+   (`code_challenge_method=S256`). The state, the nonce and the verifier stay
+   in a sealed cookie in that browser for 10 minutes.
+2. The person signs in at the provider, which sends the browser back to
+   `/login/oidc/callback` with a one-time `code` and the `state`. A `state`
+   other than the cookie's is refused there, before the provider is asked
+   anything, so a return sent to another browser does nothing.
+3. Heddohon sends the code, the verifier and its client ID and secret to
+   the provider's token endpoint, server to server. The provider gives back
+   an ID token only to whoever holds the verifier, which never left
+   Heddohon's cookie, so a code seen in transit is of no use to anyone else.
+4. The ID token is checked: its signature against the keys the provider
+   publishes (`jwks_uri`), the issuer, this client as the audience, the
+   expiry, and the nonce from step 1.
+5. Its `sub` is the provider's id for the person: a fixed value it never
+   gives to anyone else, not a name or an email address. Heddohon looks up
+   the account that `sub` was linked to and signs in to it with the music
+   server credential stored at that account's last password sign-in, after
+   asking the music server whether it still takes it.
+
+Only `openid` is asked for, so the provider sends no name, email address or
+group. No claim a person can change at the provider is matched to an account:
+a matching email address or user name does not sign in to anything.
+
+Each account then links its identity under Settings, Security, confirming
+with its music server password or its second factor, and is sent to the
+provider and back. From then on "Sign in with" the label on the sign-in page
+signs in to that account, and an account with a second factor is asked for it
+afterwards. One identity links to one account, and one account to one
+identity.
+
+The link is removed by "Unlink", by a password sign-in that stores a new
+Navidrome password, and when a new Jellyfin user holds the account's name; it
+is made again from Settings. A sign-in through the provider asks the music
+server first whether the stored credential still works, and sends the person
+to the password form where it does not.
+
+Returns from the provider are limited to 30 per client address and 600 for
+the whole deployment in 15 minutes. `SECURITY.md` has what is checked.
 
 ## PostgreSQL
 
@@ -575,8 +665,8 @@ The events at each level, by name:
 | Level | Events |
 | --- | --- |
 | `error` | `request` at 5xx or thrown, `unhandled` with a stack, `config-invalid`, `sign-in-failed`, `quick-connect-failed` on a fault in this server |
-| `warn` | `request-slow`, `second-factor-rejected` (a wrong code, passkey or password for an account at sign-in or for a change, with the `method`), `second-factor-throttled` (five wrong ones for an account in 15 minutes; with the `retryAfter`), `recovery-code-used` (with how many are `left`), `recovery-codes-made`, `second-factor-added` and `second-factor-removed` (with the `factor` and how many other sessions ended), `passkey-rejected` (with the `step` and why), `passkey-throttled`, `passkey-credential-stale` (a passkey sign-in whose stored music server credential no longer works), `two-factor-cleared` (an administrator removed an account's factors, with `by`), `two-factor-required-switched` (with `by` and `on`), `features-switched` (an administrator saved Settings, Features; with `by` and the features left `on`), `new-releases-failed` (MusicBrainz did not answer for an artist of the "New releases" shelf; the shelf is made without it), `library-report-failed` (the music server did not list the library for an administrator's report), `radio-failed` (with the station's id and the `kind`: refused, unreachable or not_audio), `log-file-failed`, `cross-origin-blocked`, `plugin-refused` (a request to the Navidrome plugin's route without its token), `mcp-refused` (a request to `/api/mcp` without a live token), `mcp-switched` (an administrator turned AI assistants on or off under Settings, with who and `on`), `sign-in-rejected`, `sign-in-throttled`, `quick-connect-throttled`, `quick-connect-failed`, `sessions-destroyed`, `upstream-timeout` (with the `phase` when it was the body), `upstream-oversized`, `upstream-unreachable`, `database-connection-lost`, `section-failed`, `cover-write-failed`, `cover-fill-failed`, `integration-failed` (with the `kind`, discord or listenbrainz, the status, and whether it was unlinked), `history-write-failed`, `history-import-failed`, `transcode-read-failed`, `autoeq-failed` (with `what`: the index or a profile), `autoeq-store-failed`, `scrobbler-failed` (with the `step`: status, a link, an unlink, or a refused Last.fm return) |
-| `info` | `started`, `sign-in-step` (a password or Quick Connect sign-in accepted by the music server, waiting for the account's second factor), `passkey-added`, `passkey-removed`, `daily-mixes-made` (an account's mixes of the day, with how many and their songs), `library-report-made` (with the tracks and the time it took), `mcp-token-made` (with `writes`), `mcp-token-withdrawn` (with how many), `autoeq-index` (the status, 304 for an unchanged index, and how many profiles it lists), `signed-in` (with `method=quick-connect` for a Quick Connect sign-in), `quick-connect-started`, `scrobbler-linked`, `scrobbler-unlinked`, `integration-linked`, `integration-unlinked`, `cover-cache-cleared`, `cover-cache-swept`, `cover-fill-kept` (who has the fill repeated daily, or `nobody`), `cover-fill-started`, `cover-fill-finished` (with the `state` it ended in, and how many covers it stored and failed), `history-imported` (with how many songs the music server had played and how many plays were added; with `from=scrobbles`, how many plays the Navidrome plugin sent) |
+| `warn` | `request-slow`, `second-factor-rejected` (a wrong code, passkey or password for an account at sign-in or for a change, with the `method`), `second-factor-throttled` (five wrong ones for an account in 15 minutes; with the `retryAfter`), `recovery-code-used` (with how many are `left`), `recovery-codes-made`, `second-factor-added` and `second-factor-removed` (with the `factor` and how many other sessions ended), `passkey-rejected` (with the `step` and why), `passkey-throttled`, `passkey-credential-stale` (a passkey sign-in whose stored music server credential no longer works), `oidc-linked` and `oidc-unlinked` (an account linked or unlinked its identity at the OpenID Connect provider), `oidc-rejected` (a return from the provider refused, with the `purpose`, the `step` and why), `oidc-throttled`, `oidc-failed` (the provider could not be read, or its token endpoint answered 500 or more), `oidc-credential-stale` (a sign-in through the provider whose stored music server credential no longer works), `two-factor-cleared` (an administrator removed an account's factors, with `by`), `two-factor-required-switched` (with `by` and `on`), `features-switched` (an administrator saved Settings, Features; with `by` and the features left `on`), `new-releases-failed` (MusicBrainz did not answer for an artist of the "New releases" shelf; the shelf is made without it), `library-report-failed` (the music server did not list the library for an administrator's report), `radio-failed` (with the station's id and the `kind`: refused, unreachable or not_audio), `log-file-failed`, `cross-origin-blocked`, `plugin-refused` (a request to the Navidrome plugin's route without its token), `mcp-refused` (a request to `/api/mcp` without a live token), `mcp-switched` (an administrator turned AI assistants on or off under Settings, with who and `on`), `sign-in-rejected`, `sign-in-throttled`, `quick-connect-throttled`, `quick-connect-failed`, `sessions-destroyed`, `upstream-timeout` (with the `phase` when it was the body), `upstream-oversized`, `upstream-unreachable`, `database-connection-lost`, `section-failed`, `cover-write-failed`, `cover-fill-failed`, `integration-failed` (with the `kind`, discord or listenbrainz, the status, and whether it was unlinked), `history-write-failed`, `history-import-failed`, `transcode-read-failed`, `autoeq-failed` (with `what`: the index or a profile), `autoeq-store-failed`, `scrobbler-failed` (with the `step`: status, a link, an unlink, or a refused Last.fm return) |
+| `info` | `started`, `sign-in-step` (a password, Quick Connect or single sign-on sign-in accepted, waiting for the account's second factor), `passkey-added`, `passkey-removed`, `daily-mixes-made` (an account's mixes of the day, with how many and their songs), `library-report-made` (with the tracks and the time it took), `mcp-token-made` (with `writes`), `mcp-token-withdrawn` (with how many), `autoeq-index` (the status, 304 for an unchanged index, and how many profiles it lists), `signed-in` (with `method=quick-connect` for a Quick Connect sign-in), `quick-connect-started`, `scrobbler-linked`, `scrobbler-unlinked`, `integration-linked`, `integration-unlinked`, `cover-cache-cleared`, `cover-cache-swept`, `cover-fill-kept` (who has the fill repeated daily, or `nobody`), `cover-fill-started`, `cover-fill-finished` (with the `state` it ended in, and how many covers it stored and failed), `history-imported` (with how many songs the music server had played and how many plays were added; with `from=scrobbles`, how many plays the Navidrome plugin sent) |
 | `debug` | `request` (one per request, with its path, status and duration), `daily-mix-part-failed` (one read for a daily mix the music server did not answer, which leaves that part out), `mcp-call` (one per tool an AI assistant calls, with the tool, its time and any error), `upstream` (one per music-server call, with its time), `cover-hit`, `cover-miss`, `cover-stored`, `unauthenticated`, `plugin-plays` (how many plays the Navidrome plugin sent in a request and how many went into a history), `plugin-play-dropped` (with `why`: the account's credential was refused, or it cannot read the song) |
 
 ### Working out why something is slow

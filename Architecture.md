@@ -176,7 +176,7 @@ Renaming on Jellyfin uses `POST /Playlists/{id}`, which needs a reasonably curre
 server (10.9 or newer). Older versions will report the rename as failed while the
 rest of the editing still works.
 
-### Smart playlists (on `dev`, not yet released)
+### Smart playlists (from 0.8.0)
 
 On Navidrome, the Playlists page makes a smart playlist, and a smart
 playlist's page changes its rules: all or any of up to 20 rules on 12 fields
