@@ -422,12 +422,15 @@ it off whether or not it is still an administrator.
 
 ## Colour schemes from files
 
-Terminal comes with ten colour schemes. An administrator can add more without
-touching the code: a JSON file in `$HEDDOHON_DATA_DIR/themes/` is offered under
-Settings → Appearance → Colour scheme, and on the command line as
-`scheme <name>`, for every account. The file's name, less `.json`, is the
-scheme's name there: lower-case letters, digits and hyphens, up to 40, and not
-one of the built-in ten.
+Terminal comes with ten colour schemes, and the other three themes take their
+colours from the cover. An administrator can add schemes for any of the four
+without touching the code: a JSON file in `$HEDDOHON_DATA_DIR/themes/` is
+offered under Settings → Appearance → Colour scheme while the theme it colours
+is chosen, for every account, and a Terminal one on the command line as
+`scheme <name>`. The file's name, less `.json`, is the scheme's name there:
+lower-case letters, digits and hyphens, up to 40, and not one of the built-in
+ten. A version `1` file colours Terminal, as below; a version `2` file names
+its theme ([Colouring Liquid, Paper or Phosphor](#colouring-liquid-paper-or-phosphor)).
 
 ```json
 {
@@ -480,9 +483,51 @@ An account on a scheme whose file is taken away goes back to Terminal's own.
 
 A file is colours and nothing else, so it cannot load an address or change the
 page beyond its colours: the stylesheet is written by Heddohon from the checked
-values. This is the first part of a theme engine
+values.
+
+### Colouring Liquid, Paper or Phosphor
+
+From the release after 0.8.1. A file of version `2` names the theme it
+colours, and is offered under that theme's Colour scheme:
+
+```json
+{
+  "heddohon": 2,
+  "name": "Harbour",
+  "base": "liquid",
+  "ground": "#0d1117",
+  "raised": "#1c2128",
+  "foreground": "#f0f3f6",
+  "accent": "#58a6ff"
+}
+```
+
+| Key | What it is |
+| --- | --- |
+| `base` | `liquid`, `paper`, `terminal` or `phosphor`. A `terminal` file takes the keys of a version 1 file. |
+| `ground` | The page behind everything. Dark for Liquid and Phosphor, light for Paper. |
+| `raised` | One step up from the ground. The surface most text sits on is half way from the ground to it. |
+| `foreground` | The strongest text. It has to hold 7:1 on the surface. |
+| `text` | Body text, at least 4.6:1 on the surface. Made from `foreground` if left out. |
+| `accent` | `artwork`, or left out, to take the accent from the cover as the theme does; or a colour, taken toward the text until it holds 4.5:1 on the surface, with its label in the ground or the text, whichever reads better on it, at 4.5:1 or more. |
+| `positive`, `danger` | Success and errors, taken toward the text until they hold 4.5:1 on the surface. |
+
+The theme keeps its layout, shapes, glass, shadows and glow; the file sets its
+18 colours: six grounds, six text tones, two edges, the accent and its label,
+and `positive` and `danger`. The rest are made from the keys above, as for a
+Terminal scheme. A ground the wrong way round for its theme is refused, as is
+a file without a known `base`:
+
+```
+2026-11-05T12:00:00.000Z warn  scheme-refused file=dusk.json detail="\"ground\" is too dark: Paper is drawn dark on light"
+```
+
+An account that changes to a theme its scheme does not colour is on that
+theme's own colours.
+
+This is the first part of a theme engine
 ([#182](https://github.com/zorcerer/heddohon/issues/182)); themes that change
-the other three themes, or more than colour, are not covered yet.
+more than colour are not covered yet.
 
 ## Discord and ListenBrainz
 

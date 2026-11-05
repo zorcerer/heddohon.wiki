@@ -118,7 +118,9 @@ the pane until they hold 5.2:1 or more and 4.6:1. An accent that held under
 red, Solarized's violet and magenta, Monokai's pink among them). The accent
 from the artwork is the same formula in every scheme. All are dark; a light
 scheme would need Paper's rules for ink on a light ground, which Terminal
-does not have.
+does not have. Schemes from files are made by the same rules, for Terminal and,
+from the release after 0.8.1, for Liquid, Paper and Phosphor
+([Configuration](Configuration#colour-schemes-from-files)).
 
 **One radius.** 6px for panes, cards and covers, 4px inside them, and no pills
 or circles in the chrome. The two actions beside the now-playing title are

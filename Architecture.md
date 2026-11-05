@@ -197,8 +197,22 @@ of Navidrome's own web interface, and stores nothing.
   smart playlist only when its owner reads it (0.64.2), so another account
   sees a public one as it was filled for the owner then, and an empty one
   if the owner never opened it.
-- Jellyfin has no smart playlists, and a Subsonic server other than Navidrome
-  has no API for them; neither is offered the button.
+- A Subsonic server other than Navidrome has no API for them and is not
+  offered the button.
+
+From the release after 0.8.1, a Jellyfin account makes them too, with the
+same editor, less rating, which Jellyfin does not keep. Jellyfin has no smart
+playlists of its own, so Heddohon keeps the rules and writes the songs they
+match into an ordinary Jellyfin playlist, which other Jellyfin apps play like
+any other.
+
+- The songs are worked out from the library as the account reads it: when the
+  playlist is made, when its rules change, and when its page opens more than
+  15 minutes after the last time. They are written only when they changed.
+- Its songs are not changed by hand, here or through an AI assistant: the next
+  evaluation would put them back. Deleting the playlist drops its rules.
+- In another Jellyfin app the playlist holds the songs last written, and its
+  rules are not shown there.
 
 ---
 
