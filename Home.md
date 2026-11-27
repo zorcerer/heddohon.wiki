@@ -13,5 +13,5 @@ In the repository:
 | | |
 | --- | --- |
 | [README](https://github.com/zorcerer/heddohon#readme) | What it does, and a quick start |
-| [Security](https://github.com/zorcerer/heddohon/blob/main/SECURITY.md) | Threat model, known gaps, reporting a vulnerability |
-| [Contributing](https://github.com/zorcerer/heddohon/blob/main/CONTRIBUTING.md) | Reporting bugs, suggesting features, and sending pull requests |
+| [Security](https://github.com/zorcerer/heddohon/blob/release/SECURITY.md) | Threat model, known gaps, reporting a vulnerability |
+| [Contributing](https://github.com/zorcerer/heddohon/blob/release/CONTRIBUTING.md) | Reporting bugs, suggesting features, and sending pull requests |

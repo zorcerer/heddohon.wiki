@@ -143,7 +143,7 @@ The last step shows the secret once, with the line to set it as
 it in memory until it restarts. While the secret is in the data directory,
 keeping that directory private is the operator's responsibility: for
 Navidrome and Subsonic the key opens each account's password, and for Jellyfin
-an access token. [SECURITY.md](https://github.com/zorcerer/heddohon/blob/main/SECURITY.md#first-run-setup)
+an access token. [SECURITY.md](https://github.com/zorcerer/heddohon/blob/release/SECURITY.md#first-run-setup)
 has the details. `HEDDOHON_SETUP=false` switches the page off, and `/healthz`
 answers 200 with `"status": "setup"` while the setup waits.
 
@@ -629,7 +629,7 @@ The plugin sends Heddohon a user name, a track id and a time for each play,
 and for what a client is playing now the track, whether it plays or is
 paused, the position and the client's name. It contacts nothing else, and
 what an app is playing is held in memory and not stored. What the token allows is in
-[SECURITY.md](https://github.com/zorcerer/heddohon/blob/main/SECURITY.md#plays-from-the-navidrome-plugin),
+[SECURITY.md](https://github.com/zorcerer/heddohon/blob/release/SECURITY.md#plays-from-the-navidrome-plugin),
 and the plugin's own notes, with what its log lines mean and the messages it
 sends, are in
 [its repository](https://github.com/zorcerer/heddohon-navidrome-plugin#readme).
@@ -670,7 +670,7 @@ and with every session of the account: a sign-in with a changed password, or
 the music server refusing the stored credential. Turned off, the endpoint
 answers 404 and the tokens already made stay listed, to be withdrawn. What a
 token allows is in
-[SECURITY.md](https://github.com/zorcerer/heddohon/blob/main/SECURITY.md#ai-assistants-mcp).
+[SECURITY.md](https://github.com/zorcerer/heddohon/blob/release/SECURITY.md#ai-assistants-mcp).
 
 ## Logging
 

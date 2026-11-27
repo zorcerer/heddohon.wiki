@@ -46,7 +46,7 @@ controls, `playerctl`), the system media controls on Windows.
   hand, and `--disable-gpu` does it for one run.
 
 The rest is in the app's
-[README](https://github.com/zorcerer/heddohon/blob/main/electron/README.md):
+[README](https://github.com/zorcerer/heddohon/blob/release/electron/README.md):
 what the window is allowed, running it from source, and its tests.
 
 ## Android (experimental)
