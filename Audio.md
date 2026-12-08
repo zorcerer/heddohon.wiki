@@ -77,6 +77,58 @@ the current one. The player detects this and makes the tight handoff instead,
 and Settings says so under the crossfade length. Volume normalisation and the
 sleep timer's fade work through the same volume, and do nothing there either.
 
+## Karaoke
+
+After 0.10.0 (on `dev` until the next release). A song played with its
+vocals turned down to a tenth, made on your own server: nothing is sent
+anywhere, and nothing needs a GPU. It is off until the server turns it on,
+with `HEDDOHON_KARAOKE=true` or under Settings, Server, Features.
+
+**Playing it.** A song's menu has **Play as karaoke**. The song plays with
+its vocals turned down, and so does every track after it, until karaoke is
+switched off. While it is on, the player shows **Karaoke** where the quality
+badge is; pressing it plays the song as it is again, from the same point.
+The menu of the song playing has **Karaoke** or **Stop karaoke**. It is
+for the tab it was switched on in, and a reload plays songs as they are.
+
+**How it is made.** The server reads the song with your own login, as
+playback does, and never transcoded. ffmpeg decodes it to stereo at 44.1kHz,
+the rate the model was trained at, so a file at another rate is resampled on
+the server. The vocals are found by [Open-Unmix](https://github.com/sigsep/open-unmix-pytorch)'s
+`umxhq` model (MIT), trained on MUSDB18-HQ, run in ONNX Runtime's
+WebAssembly build in a worker thread. The model gives the vocals'
+loudness at each frequency, in 93ms windows every 23ms; the vocals take the song's own
+phase, and what is played is the song less 90 percent of them. The result
+is a 16-bit WAV in the server's memory, sent in ranges, so seeking works as
+it does on a file.
+
+**How long it takes.** On one core of a desktop processor (measured
+2026-12-08), about a sixteenth of the song's length: 15 seconds for a
+4-minute song. The first song waits for that before it starts. Each next
+track is started as the one before begins, so it is ready by its turn. One
+song is made at a time for the whole server; a slower processor, such as a
+Raspberry Pi's, takes several times as long.
+
+**What it costs.**
+
+| | |
+| --- | --- |
+| Processor | one core while a song is made |
+| Memory | about 230MB while the model is loaded; it is unloaded after 5 minutes with nothing to do |
+| A song held | 10.6MB a minute, for 30 minutes after it was last played, 256MB in all |
+| Longest song | 10 minutes |
+| Network to the browser | 1411kbps, the WAV's rate, whatever transcoding is set to |
+| Image size | 9MB for the model and 15MB for ONNX Runtime |
+
+**What it finds.** The vocals as far as one model finds them. On four
+60-second excerpts measured on 2026-12-08, it took 43 and 54 percent of the
+sound of the two sung ones for vocals, and 1 and 5 percent of the two
+instrumentals. It has not yet been judged by ear across a library. The level
+is fixed at a tenth, so a singer still has a guide.
+
+**Where it does not apply.** Radio stations, and a song cast to a
+Chromecast or an AirPlay speaker, which is sent the file as it is.
+
 ## Equaliser and audio processing
 
 Off by default. **Process audio in this browser**, under Settings, Playback,
