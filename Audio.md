@@ -114,8 +114,8 @@ Raspberry Pi's, takes several times as long.
 | | |
 | --- | --- |
 | Processor | one core while a song is made |
-| Memory | about 230MB while the model is loaded; it is unloaded after 5 minutes with nothing to do |
-| A song held | 10.6MB a minute, for 30 minutes after it was last played, 256MB in all |
+| Memory while a song is made | about 95MB for the worker thread, plus the song as decoded, put together and made into karaoke (about 32MB a minute of song); all of it is given back 30 seconds after the last song |
+| Songs held | 10.6MB a minute; each listener's two most recent, for 30 minutes after they were last played, 192MB in all |
 | Longest song | 10 minutes |
 | Network to the browser | 1411kbps, the WAV's rate, whatever transcoding is set to |
 | Image size | 9MB for the model and 15MB for ONNX Runtime |
