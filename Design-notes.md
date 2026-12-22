@@ -60,43 +60,35 @@ row below without needing colour to do the job.
 
 ### Terminal
 
-Terminal is one of four themes and, from 0.7.0, the one an account starts in. It
-is flat panes on hairlines over a ground of `#08090a`, set in JetBrains Mono,
-with a dot grid behind the page. Liquid, Paper and Phosphor are offered
-beside it under Settings.
+Terminal is one of four themes, offered beside Liquid (the one an account
+starts in), Paper and Phosphor under Settings. It uses opaque matte panels,
+1px hairlines and quiet neutral shadows over a ground of `#08090a`. Geist
+carries the interface and display type; JetBrains Mono is reserved for
+figures, paths and command-line details.
 
-**It has no glass.** Every pane is opaque (`#0d0e10`, one step above the
-ground) and blurs nothing. A pane is told from the page by a 1px hairline and
-that one step, and nothing casts a shadow. The rules elsewhere on this page
-about animating around `backdrop-filter` guard Liquid and Paper: in Terminal a
-pane can be faded, scaled or moved like any other element.
+**It has no glass.** Every pane is opaque (`#111318`, one step above the
+ground) and blurs nothing. Reading content has its own opaque surface, with
+the dot grid confined to the outer gutters. Navigation veils, dialog
+backdrops, the phone sheet and the installed status strip stay sharp. The
+rules elsewhere on this page about animating around `backdrop-filter` guard
+Liquid and Paper.
 
 **The artwork shows where it is drawn, and in the accent.** The room is not lit:
-there are no pools of the cover's colour, no wash on the rail and the player,
-and the canvas (the phone's bars) stays the ground. The accent is the cover's
-hue by the same formula and limits as Liquid's, or one of six fixed colours
-(green, amber, cyan, violet, rose, white) chosen in Settings. A fixed accent is
-what the note above says Liquid cannot have: there it would compete with the
-tint on every page. Terminal has no tint to compete with. The six are a list
-and not a colour picker, since each is written into the HTML by name and each
-was checked under the dark label (the lowest is rose at 9.9:1).
+there are no pools of the cover's colour or wash on the rail and player, and
+the canvas stays the ground. The accent is the cover's hue by the same formula
+and limits as Liquid's, or one of six fixed colours (green, amber, cyan,
+violet, rose, white) chosen in Settings. Each fixed accent is written into the
+HTML by name and checked under its fill label.
 
 **The dot grid** is a 1px dot every 14px, in the text colour at 7, 12 or 20
-percent, or not drawn. It is on the room and on the rail and the player, so it
-reads as one field behind all three columns.
+percent, or not drawn. It remains in the outer gutters rather than showing
+through every reading row and card.
 
 **The player's artwork** meets the panel under it in one of four ways, chosen
-under Settings as Player artwork. Duotone, the default from 0.7.0, draws the
-picture in grey multiplied by the colour of that cover, so its lights are the
-cover's colour and its darks stay black. It is the cover's colour and not the
-accent: under a fixed accent every album would otherwise be drawn in one
-colour. The tint the room takes from a cover is held to 18 to 38 percent
-saturation; for this it is spread over 40 to 75. Dots dissolves the picture
-into the dot grid: where Liquid fades the picture into the glass, Terminal
-covers its lower part with a sheet of the pane's colour with a hole every 7px,
-faded in over the last third of its height, so the picture is whole, then seen
-through the holes, then gone. Plain is the fade alone, and Scanlines is a line
-of the pane's colour at 62 percent on every third row of the whole picture.
+under Settings as Player artwork. Plain, the default, is the fade alone. Dots
+dissolves the picture into the dot grid, Scanlines draws a line of the pane's
+colour on every third row, and Duotone multiplies the cover by its own sampled
+colour rather than by a fixed accent.
 
 **The command line.** Cmd+K or Ctrl+K anywhere (or `:` and `;`) opens a line
 in place of the path along the top of the page, to play anything from the
@@ -107,41 +99,47 @@ The button at the right of the path reads `: command` with the shortcut, and
 until the line has been opened once in a browser it is drawn in the accent and
 pulses three times, so the line can be found without reading about it.
 
-**Colour schemes.** The grounds and the text are Terminal's own or those of
-nine editor themes: Nord, Dracula, Gruvbox, Catppuccin (Mocha), Tokyo Night,
-Solarized (dark), One Dark, Monokai and Everforest. A scheme sets the ground,
-the pane (a third of the way to the scheme's next step up), the text tones,
-the edges and what each of the six fixed accents is, from the scheme's
-published colours. The muted and faint tones are the text tone taken toward
-the pane until they hold 5.2:1 or more and 4.6:1. An accent that held under
-5:1 beneath the dark label on a filled key is lightened until it does (Nord's
-red, Solarized's violet and magenta, Monokai's pink among them). The accent
-from the artwork is the same formula in every scheme. All are dark; a light
-scheme would need Paper's rules for ink on a light ground, which Terminal
-does not have. Schemes from files are made by the same rules, for Terminal and,
-from the release after 0.8.1, for Liquid, Paper and Phosphor
-([Configuration](Configuration#colour-schemes-from-files)).
+**Colour schemes.** Eleven built-ins are registered in `src/lib/commands.ts`:
+Heddohon, Heddohon Light, Nord, Dracula, Gruvbox, Catppuccin (Mocha), Tokyo
+Night, Solarized (dark), One Dark, Monokai and Everforest. Settings, the
+command line and the page's `theme-color` read that one registry. A scheme
+sets the grounds, text tones, edges and six fixed accents. Ordinary text
+tokens serve the panel; separate raised tokens serve sunken, raised, hover,
+active and selected controls. Neutral surfaces hold 4.5:1, and selected
+surfaces target 4.6:1 to allow for channel rounding. Fill colours and their
+labels keep a separate contract.
 
-**One radius.** 6px for panes, cards and covers, 4px inside them, and no pills
-or circles in the chrome. The two actions beside the now-playing title are
-square keys there.
+Heddohon Light and version 2 Terminal files with `polarity: "light"` draw
+dark ink on light surfaces. Version 1 files stay dark and ignore `base` and
+`polarity`. Schemes from files use the same engine for Terminal and for
+Liquid, Paper and Phosphor ([Configuration](Configuration#colour-schemes-from-files)).
 
-**The face.** JetBrains Mono, which the app already carried for figures, under
-a second name at 92 percent of its size (`size-adjust`). A mono face is about a
-fifth wider than Manrope at the same size, and every size in the interface is a
-rem figure chosen for Manrope; scaling inside the face keeps those figures. It
-stands where Manrope is the font chosen. Any other choice of font is kept.
+**The administrator's scheme editor** is under Settings, Appearance. It
+validates JSON, shows live contrast warnings and a scoped preview, and
+imports, exports, saves and deletes Terminal schemes. Every request checks
+the account's administrator role again upstream. A document is at most 16
+KiB; the store holds 64 files and 1 MiB of canonical JSON. Saves use a
+mode-0600 temporary file, a sync and an atomic rename. Export is a
+same-origin download of a clean, valid, saved document.
 
-**What a control looks like.** A button is its label between brackets, in lower
-case, with no face and no edge; the one primary button on a page is a filled
-key in the accent. A button that is a glyph alone has no brackets. The playing
-track is an inverted row: the accent as its ground and every tone in it dark.
-The seek bar and the volume are rows of 6px segments. The transport is one row
-of five keys that share their edges.
+**The radius family.** Panels are 14px, cards 12px, keys and fields 8px, with
+pills for segmented controls. Corners nest rather than competing with the
+content. Labelled actions use the same matte key frame and neutral hover.
 
-**A state is a colour.** Liquid shows the open tab, the destination in the rail
-and the playing row in the queue by lighting the text. Terminal has no glow, so
-each of those takes the accent.
+**The face.** Geist is the default interface and display face. JetBrains Mono
+remains for figures, paths and command-line details. Other font choices keep
+their own interface face. Shelf labels use the interface face at readable
+sizes rather than tracked capitals.
+
+**What a control looks like.** Buttons use neutral raised, hover and active
+surfaces with an accent focus border. The primary key is a solid accent fill
+with its checked label. The playing row uses `--accent-selected` and raised
+semantic ink. The seek bar and volume are continuous 6px rounded tracks. The
+shared Liquid ripple and press ring are disabled in Terminal.
+
+**A state is a colour.** The open tab, destination in the rail and playing row
+take the accent without a glow. Favourite and listening indicators have their
+own semantic tokens rather than borrowing the destructive-action colour.
 
 **The path.** A line along the top of the page says where it is, as a path
 under the library (`~/albums/kind-of-blue`), and whose library it is
@@ -157,14 +155,20 @@ since a phone has no right click and iOS sends no event for a long press.
 Shift with the click leaves the browser's own menu, for opening a link in a
 new tab. It applies to every theme.
 
-**Motion.** Hover answers in 90ms and changes the colour of the text alone:
-with no glow to fade up, a 220ms change of colour reads as lag. Nothing
-overshoots (`--ease-spring` is the settling curve in this theme). The rail's
-marker is a block the size of its target that slides to it in 340ms. A new
-track's title resolves out of other glyphs from its first letter to its last
-in 340ms, in the mono face only, since in a proportional one every frame is a
-different width. The rows of a list arrive 16ms apart with a 4px rise. The
-now-playing bars move in three steps. Reduced motion stops all of it.
+**Phone sheets and menus.** At 393x641 and other sheets at most 46rem high,
+the chrome scrolls while titles stay bounded to two lines. Queue and lyrics
+keep a 12rem stage; compact titles are 18px and metadata 13px. Rating and
+slider targets are 44px under `(any-pointer: coarse)`, with 6px visible rails.
+Select menus keep their 208px left-aligned default outside Settings; Settings
+uses 320px right-aligned menus. Menus clamp to 8px from the viewport edges,
+stay above the phone dock, follow ancestor scrolling and option growth, and
+reveal rows for keyboard navigation rather than pointer hover or touch panning.
+
+**Motion.** Hover answers in 140ms with neutral surface and colour changes.
+Nothing overshoots (`--ease-spring` is the settling curve in this theme). The
+rail's marker slides to its target in 340ms. Geist titles use the ordinary
+track-change transition; the glyph scramble remains only for a fixed-width
+face. Reduced motion stops the nonessential movement.
 
 
 ### Phosphor

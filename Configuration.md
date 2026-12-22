@@ -184,7 +184,7 @@ answers 200 with `"status": "setup"` while the setup waits.
 | `HEDDOHON_LISTENBRAINZ` | no | `false` | Also switched by the first-run setup and by an administrator under Settings, Features (from 0.8.0; after 0.9.0, Settings, Server, Features), which save it to `setup.json`; set here, it locks that switch. From 0.6.0. Lets each account paste a ListenBrainz user token of its own under Settings, Account, on Jellyfin or Navidrome. The server then sends ListenBrainz what is playing at the start of a track and a listen when the play counts. The token is kept encrypted and is not shown again. An account on a Navidrome that links ListenBrainz itself is offered that one setting, under Scrobbling, and not this one. |
 | `HEDDOHON_LISTENBRAINZ_URL` | no | `https://api.listenbrainz.org` | The ListenBrainz API to send to, for a server of your own. Only read when the above is `true`. |
 | `HEDDOHON_FOLDERS` | no | `true` | The Folders page, which browses the library as it is laid out on disk, and playing a folder. `false` removes the page, its links and the route behind it, for a library whose folder names are not for its listeners. |
-| `HEDDOHON_DEFAULT_THEME` | no | `terminal` | From 0.7.0. The theme an account starts in, and the one the sign-in page and shared links are drawn in: `terminal`, `liquid`, `paper` or `phosphor`. Each account can change its own under Settings, Appearance. An account whose settings were saved before 0.7.0 with Liquid as its theme is moved to this theme once, at its first page after the update; set `liquid` to leave every account where it is. |
+| `HEDDOHON_DEFAULT_THEME` | no | `liquid` | From 0.7.0. The theme an account starts in, and the one the sign-in page and shared links are drawn in: `terminal`, `liquid`, `paper` or `phosphor`. Each account can change its own under Settings, Appearance. An account whose settings were saved before 0.7.0 with Liquid as its theme is moved to this theme once, at its first page after the update; the default, `liquid`, leaves every account where it is. |
 | `HEDDOHON_SETUP` | no | `true` | From 0.7.0. `false` switches the [first-run setup](#without-a-env-the-first-run-setup) off: a start without the secret or a music server is then a configuration error, as before 0.7.0. |
 | `HEDDOHON_RADIO` | no | `true` | The Radio page, for the internet radio stations Navidrome lists (Jellyfin has none). A station is played through this server, which fetches its stream when a listener plays it. `false` removes the page and the route. |
 | `HEDDOHON_RADIO_PRIVATE` | no | `false` | Allows a station on a private, loopback or link-local address, for a stream served on your own network. Off, such a station is refused. A station on the internet still cannot redirect the server to a private address: only a hop that was itself on one may lead to another. |
@@ -423,15 +423,16 @@ it off whether or not it is still an administrator.
 
 ## Colour schemes from files
 
-Terminal comes with ten colour schemes, and the other three themes take their
-colours from the cover. An administrator can add schemes for any of the four
-without touching the code: a JSON file in `$HEDDOHON_DATA_DIR/themes/` is
+Terminal comes with eleven colour schemes, and the other three themes take
+their colours from the cover. An administrator can add schemes for any of the
+four without touching the code: a JSON file in `$HEDDOHON_DATA_DIR/themes/` is
 offered under Settings → Appearance → Colour scheme while the theme it colours
 is chosen, for every account, and a Terminal one on the command line as
-`scheme <name>`. The file's name, less `.json`, is the scheme's name there:
+`scheme <name>`. The file's name, less `.json`, is the scheme's id there:
 lower-case letters, digits and hyphens, up to 40, and not one of the built-in
-ten. A version `1` file colours Terminal, as below; a version `2` file names
-its theme ([Colouring Liquid, Paper or Phosphor](#colouring-liquid-paper-or-phosphor)).
+eleven. A version `1` file colours Terminal, as below; a version `2` file names
+its theme and, for Terminal, its polarity ([Colouring Liquid, Paper or
+Phosphor](#colouring-liquid-paper-or-phosphor)).
 
 ```json
 {
@@ -453,38 +454,79 @@ its theme ([Colouring Liquid, Paper or Phosphor](#colouring-liquid-paper-or-phos
 }
 ```
 
-`heddohon` is the version of the format, `1`. `name` is shown in Settings. Every
-colour is written `#rrggbb`. The first five keys are needed:
+`heddohon` is the version of the format, `1`. `name` is shown in Settings and
+trimmed before canonical JSON is stored or exported. Every colour is written
+`#rrggbb`. `ground`, `raised` and `foreground` are required:
 
 | Key | What it is |
 | --- | --- |
-| `ground` | The page behind everything. It has to be dark: Terminal is drawn light on dark. |
-| `raised` | One step up from the ground: hairlines, and raised controls. The panes are a third of the way from the ground to it. |
-| `foreground` | The brightest text: titles and what is selected. It has to hold 7:1 on the pane. |
+| `ground` | The page behind everything. Version 1 and dark version 2 files draw light ink on a dark ground. |
+| `raised` | One step up from the ground: hairlines and raised controls. |
+| `foreground` | The brightest text. It has to hold 7:1 on the pane. |
 | `text` | Body text. Made from `foreground` if left out. |
 | `accents` | The colours offered under Accent: `green`, `amber`, `cyan`, `violet`, `rose` and `white`. Any left out take a stock colour. |
 | `positive`, `danger` | Success and errors. |
-| `sunken`, `hover`, `active` | The ground's step down, and a control under the pointer and pressed. Made from the others if left out. |
+| `surface`, `sunken`, `hover`, `active` | The panel, the ground's step down, and controls under the pointer and pressed. Made from the other colours if left out. |
+| `muted`, `faint`, `hairline`, `border` | Secondary text and the two edges. Made from the other colours if left out. |
 
-The rest are made the way the built-in schemes were: the muted and faint text
-are taken toward the pane until they hold at least 5.3:1 and 4.6:1, an accent
-is lightened until it holds 5:1 under the dark label of a filled button, and
-`positive` and `danger` until they hold 4.5:1 on the pane. A scheme given
-Nord's published colours comes out within a step of the built-in Nord.
+Ordinary text tokens are checked on the panel. Separate raised tokens are
+checked on sunken, raised, hover, active and selected surfaces. Neutral
+surfaces hold 4.5:1; selected derivations target 4.6:1 to allow for channel
+rounding. Accent fills and their labels are checked together, not forced to
+serve as text on every surface.
 
-Files are read as the server starts, so restart it after adding or changing
-one. A file that cannot be used is left out and named in the log at `warn`,
-with the reason:
+Files are read on first use and held in the process. An editor save or delete
+reloads the list at once. After a manual addition, change or removal, restart
+the server to reload it. A file that cannot be used is left out and named in
+the log at `warn`, with the reason:
 
 ```
 2026-10-21T12:00:00.000Z warn  scheme-refused file=pale.json detail="\"ground\" is too light: Terminal is drawn light on dark"
 ```
 
-An account on a scheme whose file is taken away goes back to Terminal's own.
+After the list is reloaded, an account on a scheme whose file was taken away
+goes back to Terminal's own.
 
 A file is colours and nothing else, so it cannot load an address or change the
 page beyond its colours: the stylesheet is written by Heddohon from the checked
 values.
+
+**Light Terminal files and the editor.**
+
+A version `2` Terminal file names `base: "terminal"` and may set `polarity` to
+`"dark"` or `"light"`. Omitted polarity stays dark. Version 1 ignores both
+`base` and `polarity`.
+
+```json
+{
+  "heddohon": 2,
+  "name": "Rosé Pine Dawn",
+  "base": "terminal",
+  "polarity": "light",
+  "ground": "#faf4ed",
+  "raised": "#eee4da",
+  "foreground": "#38343b",
+  "surface": "#fffaf3",
+  "accents": {
+    "green": "#287a4b",
+    "amber": "#8a5a00",
+    "cyan": "#176b87",
+    "violet": "#7254a8",
+    "rose": "#a43d62",
+    "white": "#38343b"
+  }
+}
+```
+
+An administrator can create and change these files under Settings, Appearance.
+The editor validates the JSON, previews every surface, reports contrast
+warnings, and imports, exports, saves and deletes documents. Every request
+checks the account's administrator role again upstream. A document is at most
+16 KiB, and the store holds at most 64 files and 1 MiB of canonical JSON.
+General Liquid, Paper and Phosphor files may exceed 16 KiB within that store
+bound. Saves use a mode-0600 temporary file, a sync and an atomic rename;
+symbolic links and non-regular targets are refused. Export is a same-origin
+download of a clean, valid, saved document.
 
 ### Colouring Liquid, Paper or Phosphor
 
@@ -505,7 +547,7 @@ colours, and is offered under that theme's Colour scheme:
 
 | Key | What it is |
 | --- | --- |
-| `base` | `liquid`, `paper`, `terminal` or `phosphor`. A `terminal` file takes the keys of a version 1 file. |
+| `base` | `liquid`, `paper`, `terminal` or `phosphor`. A `terminal` file takes the version 1 keys plus optional `polarity` and surface overrides. |
 | `ground` | The page behind everything. Dark for Liquid and Phosphor, light for Paper. |
 | `raised` | One step up from the ground. The surface most text sits on is half way from the ground to it. |
 | `foreground` | The strongest text. It has to hold 7:1 on the surface. |
